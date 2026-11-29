@@ -18,10 +18,11 @@ var dayNames = new Array("Zondag","Maandag","Dinsdag","Woensdag","Donderdag","Vr
 var monthNames = new Array("januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december");
 
 function gotoSleep() {
+console.log(conf.awake);
   if (typeof conf.awake != 'undefined') {
     if (conf.awake == true) {
       delete conf.awake;
-      // Set sleep flag in all the rooms
+      // Set gotoSleep flag in all the rooms
       for (var room in conf.rooms) {
         touchFile(room, "gotoSleep");
       }
@@ -179,6 +180,10 @@ function elclick(event) {
           rmFile(room, "absent");
         }
         event.target.innerHTML = today.getFullYear();
+      } else if (event.target.innerHTML == conf.l10n.sleep) {
+        conf.awake = true;
+console.log('gotoSleep');
+        gotoSleep();
       } else {
         // Set absent var in all the rooms
         for (var room in conf.rooms) {
@@ -433,7 +438,26 @@ async function startTime() {
         }
       });
     }
-
+    // Activate sleep button on sleepTime
+    // https://www.tutorialspoint.com/article/how-do-i-trigger-a-function-when-the-time-reaches-a-specific-time-in-javascript
+    var now = new Date();
+    var targetTime = new Date();
+console.log("Activate sleep button");
+    targetTime.setHours(conf.times.sleepTime.split(":")[0], conf.times.sleepTime.split(":")[1], 0, 0);
+    targetTime.setHours("16", "26", 0, 0);
+    var delay = targetTime.getTime() - now.getTime();
+    if (delay > 0) {
+      setTimeout(function () {
+        console.log(`Sleep button activated.`);
+        document.getElementById('clockyear').innerHTML = conf.l10n.sleep;
+        // for (var room in conf.rooms) {
+        //   touchFile(room, "sleep");
+        // }
+      }, delay);
+    } else {
+      console.log("Time has already passed today");
+    }
+  // End of configuration
   } else if (conf.lastModified !== response.headers.get('Last-Modified')) { // New configuration
     location.reload(true);
   }
