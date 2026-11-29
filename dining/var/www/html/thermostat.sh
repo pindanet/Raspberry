@@ -53,6 +53,17 @@ fi
 
 dayOffTheMonth=$(date +%d)
 
+# Execute at sleepTime
+# trap sighandler_usr1 USR1
+# sighandler_usr1 () {
+#   trap '' USR1 # do not execute several times in parallel
+#   echo "PID $$ just received SIGUSR1 at $(date)"
+#   touch ${memDir}sleep
+#   trap sighandler_usr1 USR1
+# }
+# timeVar[sleepTime]="18:23"
+# systemd-run --on-calendar=${timeVar[sleepTime]} kill -USR1 $$
+
 while :; do
   # DS18B20
   # GPIO 17 (11) (switchable 3,3 V) naar Vdd (Rood)
@@ -114,6 +125,7 @@ while :; do
 # now="22:24"
         if [ -f ${memDir}gotoSleep ]; then # Goto bed
           rm ${memDir}heaterManual
+          rm ${memDir}absent
           rm ${memDir}sleep
         elif [[ $now > ${timeVar[sleepTime]} || $now == ${timeVar[sleepTime]} ]]; then
           if [[ $now < ${timeVar[sleepTimeActivator]} ]]; then # Domo want's to gotoSleep
@@ -170,5 +182,7 @@ while :; do
    exit
   fi
 
-  sleep 60 # every minute
+  sleep 60 & # every minute
+  PID=$! # make sleep interuptable
+  wait $PID
 done
