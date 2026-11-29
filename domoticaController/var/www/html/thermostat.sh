@@ -9,9 +9,6 @@ thermostat=$(echo $room | jq -r '.thermostat')
 heaters=$(echo $thermostat | jq -r '.heater')
 read -r tempCorrection powerGPIO < <(echo $thermostat | jq -r '[ .tempCorrection * 1000, .ds18b20.powerGPIO] | join(" ")')
 
-echo "Pullup: $pullupGPIO"
-echo "Power: $powerGPIO"
-
 while read -r json_record; do # save the order of the heaters
   switchesHostname+=("$json_record")
 done < <(echo $heaters | jq -r '.[].Hostname')
@@ -116,8 +113,20 @@ while :; do
         now=$(date +"%H:%M")
 # now="22:24"
         if [ -f ${memDir}gotoSleep ]; then # Goto bed
-          rm ${memDir}heaterManual
-          rm ${memDir}sleep
+          if [ -f ${memDir}heaterManual ]; then
+            rm ${memDir}heaterManual
+          fi
+          if [ -f ${memDir}absent ]; then
+            rm ${memDir}absent
+          fi
+          if [ -f ${memDir}sleep ]; then
+            rm ${memDir}sleep
+          fi
+          if [ -f ${memDir}tempWanted ]; then
+            rm ${memDir}tempWanted
+          fi
+          # Poweroff screen
+          echo 1 > /sys/class/backlight/10-0045/bl_power
         elif [[ $now > ${timeVar[sleepTime]} || $now == ${timeVar[sleepTime]} ]]; then
           if [[ $now < ${timeVar[sleepTimeActivator]} ]]; then # Domo want's to gotoSleep
             touch ${memDir}sleep
