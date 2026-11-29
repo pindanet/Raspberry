@@ -184,6 +184,7 @@ function elclick(event) {
         conf.awake = true;
 console.log('gotoSleep');
         gotoSleep();
+        event.target.innerHTML = today.getFullYear();
       } else {
         // Set absent var in all the rooms
         for (var room in conf.rooms) {
@@ -444,7 +445,7 @@ async function startTime() {
     var targetTime = new Date();
 console.log("Activate sleep button");
     targetTime.setHours(conf.times.sleepTime.split(":")[0], conf.times.sleepTime.split(":")[1], 0, 0);
-    targetTime.setHours("16", "26", 0, 0);
+    // targetTime.setHours("16", "26", 0, 0);
     var delay = targetTime.getTime() - now.getTime();
     if (delay > 0) {
       setTimeout(function () {
