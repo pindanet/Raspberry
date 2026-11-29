@@ -450,7 +450,7 @@ async function startTime() {
     var targetTime = new Date();
 console.log("Activate sleep button");
     targetTime.setHours(conf.times.sleepTime.split(":")[0], conf.times.sleepTime.split(":")[1], 0, 0);
-    targetTime.setHours("17", "58", 0, 0);
+    // targetTime.setHours("17", "58", 0, 0);
     var delay = targetTime.getTime() - now.getTime();
     if (delay > 0) {
       setTimeout(function () {
