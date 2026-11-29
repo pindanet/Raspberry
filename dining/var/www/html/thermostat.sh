@@ -124,9 +124,18 @@ while :; do
         now=$(date +"%H:%M")
 # now="22:24"
         if [ -f ${memDir}gotoSleep ]; then # Goto bed
-          rm ${memDir}heaterManual
-          rm ${memDir}absent
-          rm ${memDir}sleep
+          if [ -f ${memDir}heaterManual ]; then
+            rm ${memDir}heaterManual
+          fi
+          if [ -f ${memDir}absent ]; then
+            rm ${memDir}absent
+          fi
+          if [ -f ${memDir}sleep ]; then
+            rm ${memDir}sleep
+          fi
+          if [ -f ${memDir}tempWanted ]; then
+            rm ${memDir}tempWanted
+          fi
         elif [[ $now > ${timeVar[sleepTime]} || $now == ${timeVar[sleepTime]} ]]; then
           if [[ $now < ${timeVar[sleepTimeActivator]} ]]; then # Domo want's to gotoSleep
             touch ${memDir}sleep
