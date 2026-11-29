@@ -312,11 +312,6 @@
   },
   "radio": {
     "channel": {
-      "test": {
-        "URL": "icecast-radio.php",
-        "logo": "emoji/radio.svg",
-        "volume": 20
-      },
       "radio1": {
         "URL": "http://icecast.vrtcdn.be/radio1-high.mp3",
         "logo": "radiologos/radio1.svg",
