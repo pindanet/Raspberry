@@ -124,6 +124,13 @@ rm master.zip
 sudo cp -r Raspberry-master/domoticaController/var/www/html/* /var/www/html/
 rm -r Raspberry-master/
 
+echo "Activate thermostat service"
+echo "==========================="
+sudo chmod +x /var/www/html/thermostat.sh
+sudo mv /var/www/html/PindaNetThermostat.service /etc/systemd/system/
+sudo systemctl daemon-reload
+#sudo systemctl enable --now PindaNetThermostat.service
+
 sudo chmod +x /var/www/html/ds18b20.sh
 sudo chown -R www-data:www-data /var/www/html/data
 # Enable set touchscreen brightness
