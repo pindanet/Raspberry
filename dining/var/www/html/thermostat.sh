@@ -130,17 +130,17 @@ while :; do
           if [ -f ${memDir}absent ]; then
             rm ${memDir}absent
           fi
-          if [ -f ${memDir}sleep ]; then
-            rm ${memDir}sleep
-          fi
+          # if [ -f ${memDir}sleep ]; then
+          #   rm ${memDir}sleep
+          # fi
           if [ -f ${memDir}tempWanted ]; then
             rm ${memDir}tempWanted
           fi
-        elif [[ $now > ${timeVar[sleepTime]} || $now == ${timeVar[sleepTime]} ]]; then
-          if [[ $now < ${timeVar[sleepTimeActivator]} ]]; then # Domo want's to gotoSleep
-            touch ${memDir}sleep
-# echo "${LINENO}: Activate sleepTimeActivator"
-          fi
+#         elif [[ $now > ${timeVar[sleepTime]} || $now == ${timeVar[sleepTime]} ]]; then
+#           if [[ $now < ${timeVar[sleepTimeActivator]} ]]; then # Domo want's to gotoSleep
+#             touch ${memDir}sleep
+# # echo "${LINENO}: Activate sleepTimeActivator"
+#           fi
         fi
 
 # echo "${LINENO}: ${timeVar[sleepTime]} ${timeVar[sleepTimeActivator]}"
@@ -148,9 +148,10 @@ while :; do
 
         if [ ! -f ${memDir}heaterManual ]; then # Manually Controlled Heaters
           temp=$(($temp + $tempCorrection))
-          if [ -f ${memDir}sleep ]; then # Temp just before going to bed
-            wantedTemp=$(cat ${memDir}sleepTemp)
-          elif [ -f ${memDir}absent ]; then # Absent temp
+          # if [ -f ${memDir}sleep ]; then # Temp just before going to bed
+          #   wantedTemp=$(cat ${memDir}sleepTemp)
+          # elif [ -f ${memDir}absent ]; then # Absent temp
+          if [ -f ${memDir}absent ]; then # Absent temp
             wantedTemp=$(cat ${memDir}absent)
           else # Get Scheduled temp
             for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
@@ -167,7 +168,7 @@ while :; do
               fi
             done
           fi
-          echo $wantedTemp > ${memDir}sleepTemp # Store temp for temp just before going to bed
+          # echo $wantedTemp > ${memDir}sleepTemp # Store temp for temp just before going to bed
 # cat ${memDir}sleepTemp
           for (( i=0; i<${#switchesHostname[@]}; i++ )); do
             if (( $temp < $(($wantedTemp - $hysteresis * $i)) )); then # To cold, heater on
