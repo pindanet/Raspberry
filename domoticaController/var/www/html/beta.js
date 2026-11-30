@@ -463,6 +463,24 @@ console.log("Activate sleep button");
     } else {
       console.log("Time has already passed today");
     }
+    for (let absentTime of conf.times.absent) {
+      // absentTime = "10:48";
+      targetTime.setHours(absentTime.split(":")[0], absentTime.split(":")[1], 0, 0);
+      var delay = targetTime.getTime() - now.getTime();
+      if (delay > 0) {
+        console.log("Absent time " + absentTime  + " is set");
+        setTimeout(function () {
+          console.log(`Absent time " + absentTime  + " activated.`);
+          // Set absent var in all the rooms
+          for (var room in conf.rooms) {
+            echoFile(room, "absent", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
+          }
+          document.getElementById('clockyear').innerHTML = conf.l10n.absent;
+        }, delay);
+      } else {
+        console.log("Absent time " + absentTime  + " has already passed today");
+      }
+    }
   // End of configuration
   } else if (conf.lastModified !== response.headers.get('Last-Modified')) { // New configuration
     location.reload(true);
