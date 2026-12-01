@@ -42,6 +42,56 @@ while IFS=' ' read timeVal tempVal; do
     timeTemp["${timeVal}"]="${tempVal}"
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
+# Test environment
+# testEnv="true"
+if [ -v testEnv ]; then
+  echo "Test Environment is active."
+
+jsonConf=$(cat <<EOT
+{
+  "events": {
+    "Luc": {
+      "date": "2026-05-10",
+      "repeat": 0,
+      "begin": "11:00",
+      "end": "13:30",
+      "tempLiving": "tempAux",
+      "tempDining": "tempAux",
+      "tempKitchen": "tempOff"
+    },
+    "Peter": {
+      "date": "2026-11-05",
+      "repeat": 7,
+      "begin": "14:30",
+      "end": "20:00",
+      "tempLiving": "tempAux",
+      "tempDining": "tempAux",
+      "tempKitchen": "tempOff"
+    }
+  },
+EOT
+)${jsonConf:1}
+
+events=$(echo $jsonConf | jq -r '.events')
+
+echo $events | jq -c '.[]' | while read event; do
+  # echo "$event"
+  eventDate=$(echo $event | jq -r '.date')
+  echo "${LINENO}: $eventDate"
+done
+
+for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
+  schedTime=$key
+  wantedTemp=${timeTemp[$key]}
+  echo "${LINENO}: ${schedTime}=${wantedTemp}"
+done
+
+exit
+
+fi
+# End Test environment
+
+
 # Initialise
 echo "${LINENO}: Debug"
 # if [ -f ${memDir}temp.count ]; then
