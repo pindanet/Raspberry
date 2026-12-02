@@ -43,7 +43,7 @@ while IFS=' ' read timeVal tempVal; do
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
 # Test environment
-# testEnv="true"
+#testEnv="true"
 if [ -v testEnv ]; then
   echo "Test Environment is active."
 
@@ -51,7 +51,7 @@ jsonConf=$(cat <<EOT
 {
   "events": {
     "Luc": {
-      "date": "2026-05-10",
+      "date": "2026-12-02",
       "repeat": 0,
       "begin": "11:00",
       "end": "13:30",
@@ -60,7 +60,7 @@ jsonConf=$(cat <<EOT
       "tempKitchen": "tempOff"
     },
     "Peter": {
-      "date": "2026-11-05",
+      "date": "2026-11-03",
       "repeat": 7,
       "begin": "14:30",
       "end": "20:00",
@@ -73,17 +73,49 @@ EOT
 )${jsonConf:1}
 
 events=$(echo $jsonConf | jq -r '.events')
-
-echo $events | jq -c '.[]' | while read event; do
-  # echo "$event"
-  eventDate=$(echo $event | jq -r '.date')
-  echo "${LINENO}: $eventDate"
-done
+roomKey=$(echo $jsonConf | jq --arg jq_hostname_var $HOSTNAME -r '.rooms | to_entries[] | select(.value.Hostname==$jq_hostname_var) | .key')
 
 for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
   schedTime=$key
   wantedTemp=${timeTemp[$key]}
-  echo "${LINENO}: ${schedTime}=${wantedTemp}"
+  echo "${LINENO}: ${schedTime} ${wantedTemp}"
+done
+
+while read -r event; do
+  eventDate=$(echo $event | jq -r '.date')
+  repeat=$(echo $event | jq -r '.repeat')
+  if (( $repeat > 0 )); then
+    while [[ "$eventDate" < "$dateToday" ]]; do
+      eventDate=$(date -d "$eventDate $repeat day"  +'%F')
+    done
+  fi
+  if [[ "$eventDate" == "$dateToday" ]]; then
+    echo "${LINENO}: $eventDate $dateToday Event datum gevonden"
+    eventTemp=${tempVar[$(echo $event | jq -r ".temp${roomKey}")]}
+    if [[ "$eventTemp" != "null" ]]; then
+      eventBegin=$(echo $event | jq -r ".begin")
+      eventEnd=$(echo $event | jq -r ".end")
+      echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
+      for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
+        if [[ ${eventBegin} > ${key} ]]; then
+          restoreTemp=${timeTemp[$key]}
+          echo "${LINENO}: Begin=${eventBegin} > Scheduled time=${key}, Restore temp: ${restoreTemp}"
+        elif [[ ${eventEnd} > ${key} ]]; then
+          echo "${LINENO}: End=${eventEnd} > Scheduled time=${key}, Remove scheduled temp ${timeTemp[$key]} at ${key}"
+          unset timeTemp[$key]
+        fi
+      done
+
+# Insert new timeTemp Begin and End in the Schedule
+
+    fi
+  fi
+done < <(echo $events | jq -c '.[]')
+
+for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
+  schedTime=$key
+  wantedTemp=${timeTemp[$key]}
+  echo "${LINENO}: ${schedTime} ${wantedTemp}"
 done
 
 exit
