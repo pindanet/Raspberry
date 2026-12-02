@@ -18,32 +18,30 @@ var dayNames = new Array("Zondag","Maandag","Dinsdag","Woensdag","Donderdag","Vr
 var monthNames = new Array("januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december");
 
 function gotoSleep() {
-console.log(conf.awake);
-  if (typeof conf.awake != 'undefined') {
-    if (conf.awake == true) {
-      delete conf.awake;
+  memVar("gotoSleep", function(e) {
+    if (this.responseText != "exist") {
       // Set gotoSleep flag in all the rooms
       for (var room in conf.rooms) {
         touchFile(room, "gotoSleep");
       }
+      setTimeout(radioPlay, 30000, "stop");
     }
-  }
+  });
 }
 function wakeup() {
-  if (typeof conf.awake == 'undefined') {
-    conf.awake = true;
-  } else if (conf.awake == true) {
-    return;
-  }
-  // Remove sleep flag in all the rooms
-  for (var room in conf.rooms) {
-    rmFile(room, "gotoSleep");
-  }
-  // Backlight inschakelen
-  var xhr = new XMLHttpRequest();
-  xhr.open('POST', "brightness.php", true);
-  xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-  xhr.send("power=0");
+  memVar("gotoSleep", function(e) {
+    if (this.responseText == "exist") {
+      // Remove sleep flag in all the rooms
+      for (var room in conf.rooms) {
+        rmFile(room, "gotoSleep");
+      }
+      // Backlight inschakelen
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', "brightness.php", true);
+      xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+      xhr.send("power=0");
+    }
+  });
 }
 function miniPanel(display) {
   document.getElementById("miniclock").style.display = display;
@@ -186,7 +184,7 @@ function elclick(event) {
         }
         event.target.innerHTML = today.getFullYear();
       } else if (event.target.innerHTML == conf.l10n.sleep) {
-        conf.awake = true;
+        // conf.awake = true;
 console.log('gotoSleep');
         gotoSleep();
         event.target.innerHTML = today.getFullYear();
@@ -519,15 +517,18 @@ console.log("Activate sleep button");
    	  if (typeof conf.rooms[room].thermostat.temp === 'undefined' || conf.rooms[room].thermostat.temp < 20) {
 	      tempColor = "";
 	    }
-	    if (conf.rooms[room].Name == activePanel) {
-        updatePanel();
-      }
+	    // if (conf.rooms[room].Name == activePanel) {
+     //    updatePanel();
+     //  }
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
   // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
   }
   // every second
   for (var room in conf.rooms) { // Update Room panels
+   if (conf.rooms[room].Name == activePanel) {
+      updatePanel();
+    }
     if (typeof conf.rooms[room].thermostat.heater !== 'undefined') {
       // Count active heaters
       var heaters = [];
