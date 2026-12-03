@@ -50,6 +50,9 @@ button {
 .menubutton {
   height: 13vw;
 }
+#menu .menubutton {
+  height: 17vw;
+}
 .boxed {
   border-style: none;
   border-radius: 12px;
