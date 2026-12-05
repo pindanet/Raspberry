@@ -128,7 +128,7 @@ function heaterManual(idSplit, status) {
   if (typeof conf.rooms[idSplit[1]].thermostat.heaterManual == 'undefined') {
     conf.rooms[idSplit[1]].thermostat.heaterManual = {};
     conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] = status;
-    touchFile(idSplit[1], "heaterManual");
+    echoFile(idSplit[1], "tempWanted", "Manual");
     document.getElementById(idSplit[1] + '_AM').innerHTML = "M";
     document.getElementById(idSplit[1] + '_AM').style.color = "orange";
   } else {
@@ -138,7 +138,7 @@ function heaterManual(idSplit, status) {
       delete conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]];
       if (Object.keys(conf.rooms[idSplit[1]].thermostat.heaterManual).length == 0) {
         delete conf.rooms[idSplit[1]].thermostat.heaterManual;
-        rmFile(idSplit[1], "heaterManual");
+        rmFile(idSplit[1], "tempWanted");
         document.getElementById(idSplit[1] + '_AM').innerHTML = "A";
         document.getElementById(idSplit[1] + '_AM').style.color = "";
       }
@@ -178,9 +178,9 @@ function elclick(event) {
     case "clockyear":
       var today = new Date();      
       if (event.target.innerHTML == conf.l10n.absent) {
-        // Remove absent var in all the rooms
+        // Remove tempWanted var in all the rooms
         for (var room in conf.rooms) {
-          rmFile(room, "absent");
+          rmFile(room, "tempWanted");
         }
         event.target.innerHTML = today.getFullYear();
       } else if (event.target.innerHTML == conf.l10n.sleep) {
@@ -189,9 +189,9 @@ console.log('gotoSleep');
         gotoSleep();
         event.target.innerHTML = today.getFullYear();
       } else {
-        // Set absent var in all the rooms
+        // Set tempWanted var in all the rooms
         for (var room in conf.rooms) {
-          echoFile(room, "absent", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
+          echoFile(room, "tempWanted", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
         }
         event.target.innerHTML = conf.l10n.absent;
       }
@@ -395,10 +395,12 @@ async function startTime() {
         for (var heater in conf.rooms[room].thermostat.heater) { // Fill Room Heater panel
           HTMLCode += "<img id=\"heater_" + room + "_" + conf.rooms[room].thermostat.heater[heater].Hostname + "_" + conf.rooms[room].thermostat.heater[heater].Channel + "_" + heater + "\" class=\"menubutton\" onclick=\"elclick(event);\" src=\"emoji/infrared-off.svg\">";
         }
-        HTMLCode += "<button style=\"position: relative; bottom: 5vh;\" id=\"" + room + "_Incr\" onclick=\"elclick(event);\">+</button>";
-        HTMLCode += "<button style=\"position: relative; bottom: 5vh;\"><span id=\"" + room + "_manual\">20.0</span> °C</button>";
-        HTMLCode += "<button style=\"position: relative; bottom: 5vh;\" id=\"" + room + "_Decr\" onclick=\"elclick(event);\">&ndash;</button>";
-        HTMLCode += "<button style=\"position: relative; bottom: 5vh;\" id=\"" + room + "_AM\" onclick=\"elclick(event);\">A</button>";
+        HTMLCode += "<div class=\"thermocontrolpanel\">";
+        HTMLCode += "<button><span id=\"" + room + "_manual\">20.0</span> °C</button><br>";
+        HTMLCode += "<button id=\"" + room + "_Incr\" onclick=\"elclick(event);\">+</button>";
+        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">Manu</button>";
+        HTMLCode += "<button id=\"" + room + "_Decr\" onclick=\"elclick(event);\">&ndash;</button>";
+        HTMLCode += "</div>";
         HTMLCode += "<br>";
       }
       if (typeof conf.rooms[room].lights !== 'undefined') {
@@ -435,12 +437,6 @@ async function startTime() {
       }
       HTMLCode += "</div>";
       weatherPlayerEl.insertAdjacentHTML("afterend", HTMLCode);
-      // Check absent
-      memVar("absent", function(e) {
-        if (this.responseText != "false") {
-          document.getElementById("clockyear").innerHTML = conf.l10n.absent;
-        }
-      });
     }
     // Activate sleep button on sleepTime
     // https://www.tutorialspoint.com/article/how-do-i-trigger-a-function-when-the-time-reaches-a-specific-time-in-javascript
@@ -464,14 +460,14 @@ console.log("Activate sleep button");
     for (let absentTime of conf.times.absent) {
       // absentTime = "10:48";
       targetTime.setHours(absentTime.split(":")[0], absentTime.split(":")[1], 0, 0);
-      var delay = targetTime.getTime() - now.getTime();
+      var delay = targetTime.getTime() - now.getTime() - 60000; // 1 minute before
       if (delay > 0) {
         console.log("Absent time " + absentTime  + " is set");
         setTimeout(function () {
           console.log(`Absent time " + absentTime  + " activated.`);
-          // Set absent var in all the rooms
+          // Set tempWanted var in all the rooms
           for (var room in conf.rooms) {
-            echoFile(room, "absent", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
+            echoFile(room, "tempWanted", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
           }
           document.getElementById('clockyear').innerHTML = conf.l10n.absent;
         }, delay);
