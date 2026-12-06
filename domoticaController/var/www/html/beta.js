@@ -398,7 +398,7 @@ async function startTime() {
         HTMLCode += "<div class=\"thermocontrolpanel\">";
         HTMLCode += "<button><span id=\"" + room + "_manual\">20.0</span> °C</button><br>";
         HTMLCode += "<button id=\"" + room + "_Incr\" onclick=\"elclick(event);\">+</button>";
-        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">Manu</button>";
+        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">A</button>";
         HTMLCode += "<button id=\"" + room + "_Decr\" onclick=\"elclick(event);\">&ndash;</button>";
         HTMLCode += "</div>";
         HTMLCode += "<br>";
