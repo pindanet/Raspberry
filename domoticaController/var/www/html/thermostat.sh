@@ -32,18 +32,20 @@ read -r tempVar[tempComfort] tempVar[tempAux] tempVar[tempOff] tempVar[tempNight
 for key in "${!timeVar[@]}"; do
   thermostat=${thermostat//$key/${timeVar[$key]}}
 done
-# Substitute temp variables
-for key in "${!tempVar[@]}"; do
-  thermostat=${thermostat//$key/${tempVar[$key]}}
-done
 
 declare -A timeTemp
 while IFS=' ' read timeVal tempVal; do
-    timeTemp["${timeVal}"]="${tempVal}"
+  tempCalc=$(echo ${tempVal} 1000 | awk '{printf "%d",$1*$2}')
+  if (( $tempCalc == 0 )); then
+    tempVal=${tempVar[${tempVal}]}
+  else
+    tempVal=${tempCalc}
+  fi
+  timeTemp["${timeVal}"]="${tempVal}"
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
 # Test environment
-#testEnv="true"
+# testEnv="true"
 if [ -v testEnv ]; then
   echo "Test Environment is active."
 
