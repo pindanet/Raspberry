@@ -65,9 +65,10 @@
           "00:00": "tempNight",
           "preHeating": "tempOff",
           "alarmTime": "tempAux",
-          "13:30": "tempComfort",
+          "13:30": 19,
           "17:00": "tempAux",
-          "17:30": "tempComfort",
+          "17:30": 19,
+          "20:00": "tempComfort",
           "bedtime": "tempNight"
         }
       },
