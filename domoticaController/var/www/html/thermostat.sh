@@ -16,16 +16,20 @@ while read -r json_record; do
   switchesChannel+=("$json_record")
 done < <(echo $heaters | jq -r '.[].Channel')
 
-# while read -r json_record; do # heaters
-#   channel=$(echo $heaters | jq -r ".$json_record.Channel")
-#   switchesChannel["$json_record"]="$channel"
-#   switchesHostname["$json_record"]=$(echo $heaters | jq -r ".$json_record.Hostname")
-# done < <(echo $heaters | jq -r '. | keys[]')
-
 timeVariables
 
+read -r hysteresis < <(echo $jsonConf | jq -r '.thermostat.hysteresis * 1000')
+
 declare -A tempVar
-read -r tempVar[tempComfort] tempVar[tempAux] tempVar[tempOff] tempVar[tempNight] hysteresis < <(echo $jsonConf | jq -r '[ .thermostat.tempComfort * 1000, .thermostat.tempAux * 1000, .thermostat.tempOff * 1000, .thermostat.tempNight * 1000, .thermostat.hysteresis * 1000] | join(" ")')
+while IFS=' ' read var val; do
+  if [[ ${var} == temp* ]]; then
+    tempVar[${var}]=$val
+  fi
+done < <(echo $jsonConf | jq -r '.thermostat | keys[] as $k | "\($k) \(.[$k] * 1000)"')
+
+          # for key in "${!tempVar[@]}"; do
+          #   echo $key ${tempVar[$key]}
+          # done
 
 # Get thermostat schedule
 # Substitute time variables
@@ -44,6 +48,11 @@ while IFS=' ' read timeVal tempVal; do
   timeTemp["${timeVal}"]="${tempVal}"
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
+        # for key in "${!timeTemp[@]}"; do
+#         for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
+#           echo $key ${timeTemp[$key]}
+#         done
+# exit
 # Test environment
 # testEnv="true"
 if [ -v testEnv ]; then
