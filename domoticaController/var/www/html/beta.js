@@ -248,27 +248,25 @@ console.log('gotoSleep');
           switch (idSplit[idSplit.length - 1]) {
             case "Incr":
               var temp = parseFloat(document.getElementById(idSplit[0] + "_manual").innerHTML);
-              temp += conf.thermostat.tempIncrDecr;
+              temp += conf.thermostat.IncrDecr;
               temp = temp.toFixed(1);
               document.getElementById(idSplit[0] + "_manual").innerHTML = temp;
               break;
             case "Decr":
               var temp = parseFloat(document.getElementById(idSplit[0] + "_manual").innerHTML);
-              temp -= conf.thermostat.tempIncrDecr;
+              temp -= conf.thermostat.IncrDecr;
               temp = temp.toFixed(1);
               document.getElementById(idSplit[0] + "_manual").innerHTML = temp;
               break;
+            case "manual":
             case "AM":
-              if (event.target.innerHTML == "A") {
-                event.target.innerHTML = "M";
-                event.target.style.color = "orange";
-                echoFile(idSplit[0], "tempWanted", document.getElementById(idSplit[0] + "_manual").innerHTML * 1000);
-              } else {
-                event.target.innerHTML = "A";
-                event.target.style.color = "";
-                rmFile(idSplit[0], "tempWanted");
+              if (document.getElementById(idSplit[0] + "_AM").style.color == "orange") { // Deactivate Manual
                 delete conf.rooms[idSplit[0]].thermostat.heaterManual;
-                rmFile(idSplit[0], "heaterManual");
+                rmFile(idSplit[0], "tempWanted");
+                document.getElementById(idSplit[0] + "_AM").style.color = "";
+              } else { // Activate Manual
+                echoFile(idSplit[0], "tempWanted", document.getElementById(idSplit[0] + "_manual").innerHTML * 1000);
+                document.getElementById(idSplit[0] + "_AM").style.color = "orange";
               }
               break;
           }
@@ -396,10 +394,10 @@ async function startTime() {
           HTMLCode += "<img id=\"heater_" + room + "_" + conf.rooms[room].thermostat.heater[heater].Hostname + "_" + conf.rooms[room].thermostat.heater[heater].Channel + "_" + heater + "\" class=\"menubutton\" onclick=\"elclick(event);\" src=\"emoji/infrared-off.svg\">";
         }
         HTMLCode += "<div class=\"thermocontrolpanel\">";
-        HTMLCode += "<button><span id=\"" + room + "_manual\">20.0</span> °C</button><br>";
         HTMLCode += "<button id=\"" + room + "_Incr\" onclick=\"elclick(event);\">+</button>";
-        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">A</button>";
+        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\"><span id=\"" + room + "_manual\">20.0</span> °C</button>";
         HTMLCode += "<button id=\"" + room + "_Decr\" onclick=\"elclick(event);\">&ndash;</button>";
+        // HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">A</button>";
         HTMLCode += "</div>";
         HTMLCode += "<br>";
       }
