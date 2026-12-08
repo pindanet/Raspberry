@@ -7,12 +7,13 @@
     "absent": "Afwezig"
   },
   "thermostat": {
-    "tempIncrDecr": 0.5,
     "tempComfort": 20,
+    "tempBureau": 19,
     "tempAux": 17.5,
     "tempOff": 15,
     "tempNight": 10,
-    "hysteresis": 0.1
+    "hysteresis": 0.1,
+    "IncrDecr": 0.5
   },
   "location": {
     "Latitude": 51.1853335,
@@ -65,10 +66,10 @@
           "00:00": "tempNight",
           "preHeating": "tempOff",
           "alarmTime": "tempAux",
-          "13:30": 19,
+          "13:30": "tempBureau",
           "17:00": "tempAux",
-          "17:30": 19,
-          "20:00": "tempComfort",
+          "17:30": "tempBureau",
+          "19:45": "tempComfort",
           "bedtime": "tempNight"
         }
       },
@@ -83,8 +84,8 @@
             {
               "lowerThreshold": 20,
               "upperThreshold": 40,
-              "startTime": "13:30",
-              "stopTime": "21:00"
+              "startTime": "07:41",
+              "stopTime": "19:45"
             }
           ]
         },
@@ -97,8 +98,8 @@
             {
               "lowerThreshold": 20,
               "upperThreshold": 40,
-              "startTime": "13:30",
-              "stopTime": "21:00"
+              "startTime": "10:00",
+              "stopTime": "bedtime"
             }
           ]
         },
