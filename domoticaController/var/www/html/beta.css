@@ -53,6 +53,14 @@ button {
 #menu .menubutton {
   height: 17vw;
 }
+.thermocontrolpanel {
+  display: inline-block;
+  vertical-align: bottom;
+  height: 13vw;
+}
+.thermocontrolpanel button {
+  font-size: 8vw;
+}
 .boxed {
   border-style: none;
   border-radius: 12px;
