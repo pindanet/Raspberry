@@ -27,10 +27,6 @@ while IFS=' ' read var val; do
   fi
 done < <(echo $jsonConf | jq -r '.thermostat | keys[] as $k | "\($k) \(.[$k] * 1000)"')
 
-          # for key in "${!tempVar[@]}"; do
-          #   echo $key ${tempVar[$key]}
-          # done
-
 # Get thermostat schedule
 # Substitute time variables
 for key in "${!timeVar[@]}"; do
@@ -48,48 +44,42 @@ while IFS=' ' read timeVal tempVal; do
   timeTemp["${timeVal}"]="${tempVal}"
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
-        # for key in "${!timeTemp[@]}"; do
-#         for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
-#           echo $key ${timeTemp[$key]}
-#         done
-# exit
 # Test environment
 # testEnv="true"
-if [ -v testEnv ]; then
-  echo "Test Environment is active."
-
-jsonConf=$(cat <<EOT
-{
-  "events": {
-    "Luc": {
-      "date": "2026-12-02",
-      "repeat": 0,
-      "begin": "11:00",
-      "end": "13:30",
-      "tempLiving": "tempAux",
-      "tempDining": "tempAux",
-      "tempKitchen": "tempOff"
-    },
-    "Peter": {
-      "date": "2026-11-03",
-      "repeat": 7,
-      "begin": "14:30",
-      "end": "20:00",
-      "tempLiving": "tempAux",
-      "tempDining": "tempAux",
-      "tempKitchen": "tempOff"
-    }
-  },
-EOT
-)${jsonConf:1}
+# if [ -v testEnv ]; then
+#   echo "Test Environment is active."
+# 
+# jsonConf=$(cat <<EOT
+# {
+#   "events": {
+#     "Luc": {
+#       "date": "2026-12-02",
+#       "repeat": 0,
+#       "begin": "11:00",
+#       "end": "13:30",
+#       "tempLiving": "tempAux",
+#       "tempDining": "tempAux",
+#       "tempKitchen": "tempOff"
+#     },
+#     "Peter": {
+#       "date": "2026-11-03",
+#       "repeat": 7,
+#       "begin": "18:50",
+#       "end": "18:51",
+#       "tempLiving": "tempBureau",
+#       "tempDining": "tempAux",
+#       "tempKitchen": "tempOff"
+#     }
+#   },
+# EOT
+# )${jsonConf:1}
 
 events=$(echo $jsonConf | jq -r '.events')
 roomKey=$(echo $jsonConf | jq --arg jq_hostname_var $HOSTNAME -r '.rooms | to_entries[] | select(.value.Hostname==$jq_hostname_var) | .key')
 
-for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
-  schedTime=$key
-  wantedTemp=${timeTemp[$key]}
-  echo "${LINENO}: ${schedTime} ${wantedTemp}"
+# Substitute time variables
+for key in "${!timeVar[@]}"; do
+  events=${events//$key/${timeVar[$key]}}
 done
 
 while read -r event; do
@@ -107,31 +97,16 @@ while read -r event; do
       eventBegin=$(echo $event | jq -r ".begin")
       eventEnd=$(echo $event | jq -r ".end")
       echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
-      for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
-        if [[ ${eventBegin} > ${key} ]]; then
-          restoreTemp=${timeTemp[$key]}
-          echo "${LINENO}: Begin=${eventBegin} > Scheduled time=${key}, Restore temp: ${restoreTemp}"
-        elif [[ ${eventEnd} > ${key} ]]; then
-          echo "${LINENO}: End=${eventEnd} > Scheduled time=${key}, Remove scheduled temp ${timeTemp[$key]} at ${key}"
-          unset timeTemp[$key]
-        fi
-      done
 
-# Insert new timeTemp Begin and End in the Schedule
-
+      systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted"
+      systemd-run --on-calendar=${eventEnd} rm ${memDir}tempWanted
     fi
   fi
 done < <(echo $events | jq -c '.[]')
 
-for key in $(printf '%s\n' "${!timeTemp[@]}" | sort); do
-  schedTime=$key
-  wantedTemp=${timeTemp[$key]}
-  echo "${LINENO}: ${schedTime} ${wantedTemp}"
-done
-
-exit
-
-fi
+# exit
+# 
+# fi
 # End Test environment
 
 
