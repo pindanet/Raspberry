@@ -29,6 +29,43 @@
     "awakeTime": 70,
     "sleepTime": "22:24"
   },
+  "events": {
+    "Bad Maandag": {
+      "date": "2026-12-14",
+      "repeat": 14,
+      "begin": "15:30",
+      "end": "16:30",
+      "tempLiving": "tempAux"
+    },
+    "Bad Vrijdag": {
+      "date": "2026-12-18",
+      "repeat": 14,
+      "begin": "15:30",
+      "end": "16:30",
+      "tempLiving": "tempAux"
+    },
+    "MCCB": {
+      "date": "2026-12-18",
+      "repeat": 14,
+      "begin": "19:30",
+      "end": "bedtime",
+      "tempLiving": "tempAux"
+    },
+    "Bad Woensdag": {
+      "date": "2026-12-09",
+      "repeat": 14,
+      "begin": "15:30",
+      "end": "16:30",
+      "tempLiving": "tempAux"
+    },
+    "ACCB": {
+      "date": "2026-12-23",
+      "repeat": 14,
+      "begin": "19:30",
+      "end": "bedtime",
+      "tempLiving": "tempAux"
+    }
+  },
   "rooms": {
     "Living": {
       "Name": "Living",
@@ -99,12 +136,12 @@
               "lowerThreshold": 20,
               "upperThreshold": 40,
               "startTime": "10:00",
-              "stopTime": "bedtime"
+              "stopTime": "22:55"
             }
           ]
         },
         "Kerst": {
-          "disabled": true,
+          "disabled": false,
           "Icon": "emoji/christmassspheres.svg",
           "Hostname": "Kerst-20",
           "BackgroundColorOn": "LightSalmon",
@@ -112,9 +149,9 @@
           "events": [
             {
               "lowerThreshold": 20,
-              "upperThreshold": 35,
-              "startTime": "07:40",
-              "stopTime": "bedtime"
+              "upperThreshold": 40,
+              "startTime": "07:41",
+              "stopTime": "22:55"
             }
           ]
         }
