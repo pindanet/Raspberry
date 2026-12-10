@@ -98,8 +98,8 @@ while read -r event; do
       eventEnd=$(echo $event | jq -r ".end")
       echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
 
-      systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted"
-      systemd-run --on-calendar=${eventEnd} rm ${memDir}tempWanted
+      systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
+      systemd-run --on-calendar=${eventEnd} rm ${memDir}tempWanted ${memDir}event
     fi
   fi
 done < <(echo $events | jq -c '.[]')
