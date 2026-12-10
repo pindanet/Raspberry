@@ -77,6 +77,15 @@ function updatePanel() {
       for (var i = 0; i < imgs.length; i++) {
         checkStatus(imgs[i]);
       }
+      // Check tempWanted
+      memVar("tempWanted", function(e) {
+        if (this.responseText != "false") {
+          document.getElementById(activePanel + "_AM").style.color = "orange";
+          document.getElementById(activePanel + "_manual").innerHTML = (this.responseText / 1000).toFixed(1);
+        } else {
+          document.getElementById(activePanel + "_AM").style.color = "";
+        }
+      });
     }
   }
 }
@@ -519,6 +528,19 @@ console.log("Activate sleep button");
   // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
   }
   // every second
+  memVar("event", function(e) {
+    if (this.responseText == "exist") {
+      // Blink the dots
+      var dotsEl = document.getElementById("dots");
+      if (dotsEl.style.visibility == "hidden") {
+        dotsEl.style.visibility = "";
+      } else {
+        dotsEl.style.visibility = "hidden";
+      }
+    } else {
+      document.getElementById("dots").style.visibility = "";
+    }
+  });
   for (var room in conf.rooms) { // Update Room panels
    if (conf.rooms[room].Name == activePanel) {
       updatePanel();
