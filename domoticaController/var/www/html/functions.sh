@@ -70,13 +70,16 @@ function tasmotaChannelSwitch () { # switch $1 cmd $2
   fi
   switchesStatus[$1]=$($wgetCmd)
 }
+function resetTasmotaStatus { # switch $1
+  tasmotaChannelSwitch $1
+  if [[ ${switchesStatus[$1]} != *":\"OFF\"}"* ]] && [[ ${switchesStatus[$1]} != *":\"ON\"}"* ]]; then  # Persistent Connection error
+    switchesStatus[$1]='{"POWER":"OFF"}'
+    writeLog "Recreate power after persistent error for ${switchesHostname[$1]}"
+  fi
+}
 function tasmotaSwitch () { # switch $1 cmd $2
   if [[ ${switchesStatus[$1]} != *":\"OFF\"}"* ]] && [[ ${switchesStatus[$1]} != *":\"ON\"}"* ]]; then
-    tasmotaChannelSwitch $1
-    if [[ ${switchesStatus[$1]} != *":\"OFF\"}"* ]] && [[ ${switchesStatus[$1]} != *":\"ON\"}"* ]]; then  # Persistent Connection error
-      switchesStatus[$1]='{"POWER":"OFF"}'
-      writeLog "Recreate power after persistent error for ${switchesHostname[$1]}"
-    fi
+    resetTasmotaStatus $1
   fi
   if [[ ${switchesStatus[$1]} == *":\"OFF\"}"* ]] && [[ $2 == "ON" ]]; then
     tasmotaChannelSwitch $1 $2
