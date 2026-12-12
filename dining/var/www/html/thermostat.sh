@@ -5,6 +5,18 @@
 
 source /var/www/html/functions.sh
 
+function removeTempWanted {
+  if [ -f ${memDir}tempWanted ]; then
+    tempWanted=$(cat ${memDir}tempWanted)
+    if [ "$tempWanted" == "Auto" ]; then # Switch back to thermostat
+      for (( i=0; i<${#switchesStatus[@]}; i++ )); do # Get heater status
+        tasmotaChannelSwitch $i
+      done
+      rm ${memDir}tempWanted
+    fi
+  fi
+}
+
 thermostat=$(echo $room | jq -r '.thermostat')
 heaters=$(echo $thermostat | jq -r '.heater')
 read -r tempCorrection pullupGPIO powerGPIO < <(echo $thermostat | jq -r '[ .tempCorrection * 1000, .ds18b20.pullupGPIO, .ds18b20.powerGPIO] | join(" ")')
@@ -125,10 +137,10 @@ while :; do
 
         now=$(date +"%H:%M")
         if [ -f ${memDir}gotoSleep ]; then # Goto bed
-          if [ -f ${memDir}tempWanted ]; then
-            rm ${memDir}tempWanted
-          fi
+          echo Auto > ${memDir}tempWanted
         fi
+
+        removeTempWanted
 
         temp=$(($temp + $tempCorrection))
         if [ -f ${memDir}tempWanted ]; then # Manual temp
