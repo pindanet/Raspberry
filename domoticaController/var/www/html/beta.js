@@ -79,11 +79,14 @@ function updatePanel() {
       }
       // Check tempWanted
       memVar("tempWanted", function(e) {
-        if (this.responseText != "false") {
-          document.getElementById(activePanel + "_AM").style.color = "orange";
-          document.getElementById(activePanel + "_manual").innerHTML = (this.responseText / 1000).toFixed(1);
-        } else {
+        var response = this.responseText.trim();
+        if (response == "Auto" || response == "false") {
           document.getElementById(activePanel + "_AM").style.color = "";
+        } else {
+          document.getElementById(activePanel + "_AM").style.color = "orange";
+          if (!isNaN(Number(response))) {
+            document.getElementById(activePanel + "_manual").innerHTML = (response / 1000).toFixed(1);
+          }
         }
       });
     }
@@ -138,7 +141,7 @@ function heaterManual(idSplit, status) {
     conf.rooms[idSplit[1]].thermostat.heaterManual = {};
     conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] = status;
     echoFile(idSplit[1], "tempWanted", "Manual");
-    document.getElementById(idSplit[1] + '_AM').innerHTML = "M";
+    // document.getElementById(idSplit[1] + '_AM').innerHTML = "M";
     document.getElementById(idSplit[1] + '_AM').style.color = "orange";
   } else {
     if (typeof conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] == 'undefined') {
@@ -147,8 +150,8 @@ function heaterManual(idSplit, status) {
       delete conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]];
       if (Object.keys(conf.rooms[idSplit[1]].thermostat.heaterManual).length == 0) {
         delete conf.rooms[idSplit[1]].thermostat.heaterManual;
-        rmFile(idSplit[1], "tempWanted");
-        document.getElementById(idSplit[1] + '_AM').innerHTML = "A";
+        echoFile(idSplit[1], "tempWanted", "Auto");
+        // document.getElementById(idSplit[1] + '_manual').innerHTML = "20";
         document.getElementById(idSplit[1] + '_AM').style.color = "";
       }
     }
@@ -189,7 +192,8 @@ function elclick(event) {
       if (event.target.innerHTML == conf.l10n.absent) {
         // Remove tempWanted var in all the rooms
         for (var room in conf.rooms) {
-          rmFile(room, "tempWanted");
+          echoFile(room, "tempWanted", "Auto");
+          // rmFile(room, "tempWanted");
         }
         event.target.innerHTML = today.getFullYear();
       } else if (event.target.innerHTML == conf.l10n.sleep) {
@@ -271,7 +275,7 @@ console.log('gotoSleep');
             case "AM":
               if (document.getElementById(idSplit[0] + "_AM").style.color == "orange") { // Deactivate Manual
                 delete conf.rooms[idSplit[0]].thermostat.heaterManual;
-                rmFile(idSplit[0], "tempWanted");
+                echoFile(idSplit[0], "tempWanted", "Auto");
                 document.getElementById(idSplit[0] + "_AM").style.color = "";
               } else { // Activate Manual
                 echoFile(idSplit[0], "tempWanted", document.getElementById(idSplit[0] + "_manual").innerHTML * 1000);
