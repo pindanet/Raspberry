@@ -47,6 +47,7 @@ function haalAlleFeestdagenOp(jaar) {
     { naam: 'Duitstalige Gemeenschap', datum: new Date(jaar, 10, 15), type: 'gewestelijk' },
 
     // Niet-wettelijke / gangbare vrije dagen (bv. banken, overheid, scholen)
+    { naam: 'Driekoningen', datum: new Date(jaar, 0, 6), type: 'niet-wettelijk' },
     { naam: 'Goede Vrijdag', datum: voegDagenToe(pasen, -2), type: 'niet-wettelijk' },
     { naam: 'Pasen', datum: pasen, type: 'niet-wettelijk' },
     { naam: 'Pinksteren', datum: voegDagenToe(pasen, 49), type: 'niet-wettelijk' },
