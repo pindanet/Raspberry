@@ -524,9 +524,6 @@ console.log("Activate sleep button");
    	  if (typeof conf.rooms[room].thermostat.temp === 'undefined' || conf.rooms[room].thermostat.temp < 20) {
 	      tempColor = "";
 	    }
-	    // if (conf.rooms[room].Name == activePanel) {
-     //    updatePanel();
-     //  }
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
   // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
