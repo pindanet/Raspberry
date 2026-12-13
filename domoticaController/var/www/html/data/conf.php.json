@@ -406,24 +406,24 @@
         "logo": "radiologos/swissjazz.png",
         "volume": 30
       },
-      "vbro": {
-        "URL": "http://stream.vbro.be:9100/vbro",
-        "logo": "radiologos/vbro.png",
+      "bene": {
+        "URL": "http://icecast.vrtcdn.be/radiobene-high.mp3",
+        "logo": "radiologos/bene.png",
         "volume": 20
       },
-      "joe": {
-        "URL": "https://streams.radio.dpgmedia.cloud/redirect/joe_fm/mp3",
-        "logo": "radiologos/joe.svg",
+      "zware gitaren": {
+        "URL": "http://icecast.vrtcdn.be/stubru_bruut-high.mp3",
+        "logo": "radiologos/zware-gitaren.svg",
         "volume": 20
       },
-      "qmusic": {
-        "URL": "https://streams.radio.dpgmedia.cloud/redirect/qmusic_be/mp3",
-        "logo": "radiologos/qmusic.svg",
+      "tijdloze": {
+        "URL": "http://icecast.vrtcdn.be/stubru_tijdloze-high.mp3",
+        "logo": "radiologos/tijdloze.svg",
         "volume": 20
       },
-      "willy": {
-        "URL": "https://streams.radio.dpgmedia.cloud/redirect/willy_be/mp3",
-        "logo": "radiologos/willy.svg",
+      "de jaren nu": {
+        "URL": "http://icecast.vrtcdn.be/stubru_dejarennul-high.mp3",
+        "logo": "radiologos/nul.svg",
         "volume": 20
       }
     }
