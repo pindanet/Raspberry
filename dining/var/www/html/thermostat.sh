@@ -56,6 +56,40 @@ while IFS=' ' read timeVal tempVal; do
   timeTemp["${timeVal}"]="${tempVal}"
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
+events=$(echo $jsonConf | jq -r '.events')
+
+echo "${LINENO}: ${events}"
+if [[ "$events" != "null" ]]; then # events exist
+  roomKey=$(echo $jsonConf | jq --arg jq_hostname_var $HOSTNAME -r '.rooms | to_entries[] | select(.value.Hostname==$jq_hostname_var) | .key')
+
+  # Substitute time variables
+  for key in "${!timeVar[@]}"; do
+    events=${events//$key/${timeVar[$key]}}
+  done
+
+  while read -r event; do
+    eventDate=$(echo $event | jq -r '.date')
+    repeat=$(echo $event | jq -r '.repeat')
+    if (( $repeat > 0 )); then
+      while [[ "$eventDate" < "$dateToday" ]]; do
+        eventDate=$(date -d "$eventDate $repeat day"  +'%F')
+      done
+    fi
+    if [[ "$eventDate" == "$dateToday" ]]; then
+      echo "${LINENO}: $eventDate $dateToday Event datum gevonden"
+      eventTemp=${tempVar[$(echo $event | jq -r ".temp${roomKey}")]}
+      if [[ "$eventTemp" != "null" ]]; then
+        eventBegin=$(echo $event | jq -r ".begin")
+        eventEnd=$(echo $event | jq -r ".end")
+        echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
+
+        systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
+        systemd-run --on-calendar=${eventEnd} sh -c "echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && rm ${memDir}event"
+      fi
+    fi
+  done < <(echo $events | jq -c '.[]')
+fi
+
 # Initialise
 echo "${LINENO}: Debug"
 # if [ -f ${memDir}temp.count ]; then
