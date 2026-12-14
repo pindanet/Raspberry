@@ -80,12 +80,15 @@ function updatePanel() {
       // Check tempWanted
       memVar("tempWanted", function(e) {
         var response = this.responseText.trim();
-        if (response == "Auto" || response == "false") {
-          document.getElementById(activePanel + "_AM").style.color = "";
-        } else {
-          document.getElementById(activePanel + "_AM").style.color = "orange";
-          if (!isNaN(Number(response))) {
-            document.getElementById(activePanel + "_manual").innerHTML = (response / 1000).toFixed(1);
+console.log(!!document.getElementById(activePanel + "_AM"));
+        if (!!document.getElementById(activePanel + "_AM")) {
+          if (response == "Auto" || response == "false") {
+            document.getElementById(activePanel + "_AM").style.color = "";
+          } else {
+            document.getElementById(activePanel + "_AM").style.color = "orange";
+            if (!isNaN(Number(response))) {
+              document.getElementById(activePanel + "_manual").innerHTML = (response / 1000).toFixed(1);
+            }
           }
         }
       });
@@ -514,6 +517,7 @@ console.log("Activate sleep button");
       document.getElementById("minitemp").innerHTML = conf.rooms[conf.ControllerRoom].thermostat.temp;
     }
     var tempColor = "lime";
+    document.getElementById("clocktemp").style.color = "";
     for (var room in conf.rooms) { // Update Room panels
       if (conf.rooms[room].Hostname != conf.Controller) {
         getTemp(room);
@@ -524,6 +528,13 @@ console.log("Activate sleep button");
    	  if (typeof conf.rooms[room].thermostat.temp === 'undefined' || conf.rooms[room].thermostat.temp < 20) {
 	      tempColor = "";
 	    }
+      // Check tempWanted
+      memVar("tempWanted", function(e) {
+        var response = this.responseText.trim();
+        if (response != "Auto" && response != "false") {
+          document.getElementById("clocktemp").style.color = "orange";
+        }
+      });
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
   // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
