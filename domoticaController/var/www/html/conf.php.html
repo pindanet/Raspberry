@@ -97,7 +97,7 @@
     }
     // Activate JSON configuration
     document.getElementById('sendDocument').onclick = function () {
-      // Send JSON configuration to Pindadomo, Pindakeuken, PindaAlarmclock
+      // Send JSON configuration to Pindadomo, Pindakeuken, Pindadining
       var xhr = new XMLHttpRequest();
       xhr.open('POST', phpName, true);
       xhr.setRequestHeader("Content-type", "application/json; charset=utf-8");
@@ -112,20 +112,17 @@
           xhr.onload = function(e) {
             if (this.status == 200) {
               console.log("PindaKeuken: ", this.responseText);
-              alert("Configuratie verzonden naar PindaDomo en PindaKeuken.");
-/*
-              // Send to pindaalarmclock.local
+              // Send to pindadining
               var xhr = new XMLHttpRequest();
               xhr.open('POST', "cli.php", true);
               xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
               xhr.onload = function(e) {
                 if (this.status == 200) {
-                  console.log("PindaAlarmclock: ", this.responseText);
-                  alert("Configuratie verzonden naar alle apparaten.");
+                  console.log("PindaDining: ", this.responseText);
+                  alert("Configuratie verzonden naar PindaDomo, PindaDining en PindaKeuken.");
                 }
               };
-              xhr.send("cmd=wget&params="+stringToHex("-q -O- --post-file " + confDir + confName + " -H 'http://pindaalarmclock/" + phpName + "' --header 'content-type: application/json'"));
-*/
+              xhr.send("cmd=wget&params="+stringToHex("-q -O- --post-file " + confDir + confName + " -H 'http://pindadining/" + phpName + "' --header 'content-type: application/json'"));
             }
           };
           xhr.send("cmd=wget&params="+stringToHex("-q -O- --post-file " + confDir + confName + " -H 'http://pindakeuken/" + phpName + "' --header 'content-type: application/json'"));
