@@ -56,71 +56,38 @@ while IFS=' ' read timeVal tempVal; do
   timeTemp["${timeVal}"]="${tempVal}"
 done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
-# Test environment
-# testEnv="true"
-# if [ -v testEnv ]; then
-#   echo "Test Environment is active."
-# 
-# jsonConf=$(cat <<EOT
-# {
-#   "events": {
-#     "Luc": {
-#       "date": "2026-12-02",
-#       "repeat": 0,
-#       "begin": "11:00",
-#       "end": "13:30",
-#       "tempLiving": "tempAux",
-#       "tempDining": "tempAux",
-#       "tempKitchen": "tempOff"
-#     },
-#     "Peter": {
-#       "date": "2026-11-03",
-#       "repeat": 7,
-#       "begin": "18:50",
-#       "end": "18:51",
-#       "tempLiving": "tempBureau",
-#       "tempDining": "tempAux",
-#       "tempKitchen": "tempOff"
-#     }
-#   },
-# EOT
-# )${jsonConf:1}
-
 events=$(echo $jsonConf | jq -r '.events')
-roomKey=$(echo $jsonConf | jq --arg jq_hostname_var $HOSTNAME -r '.rooms | to_entries[] | select(.value.Hostname==$jq_hostname_var) | .key')
 
-# Substitute time variables
-for key in "${!timeVar[@]}"; do
-  events=${events//$key/${timeVar[$key]}}
-done
+if [[ "$events" != "null" ]]; then # events exist
+  roomKey=$(echo $jsonConf | jq --arg jq_hostname_var $HOSTNAME -r '.rooms | to_entries[] | select(.value.Hostname==$jq_hostname_var) | .key')
 
-while read -r event; do
-  eventDate=$(echo $event | jq -r '.date')
-  repeat=$(echo $event | jq -r '.repeat')
-  if (( $repeat > 0 )); then
-    while [[ "$eventDate" < "$dateToday" ]]; do
-      eventDate=$(date -d "$eventDate $repeat day"  +'%F')
-    done
-  fi
-  if [[ "$eventDate" == "$dateToday" ]]; then
-    echo "${LINENO}: $eventDate $dateToday Event datum gevonden"
-    eventTemp=${tempVar[$(echo $event | jq -r ".temp${roomKey}")]}
-    if [[ "$eventTemp" != "null" ]]; then
-      eventBegin=$(echo $event | jq -r ".begin")
-      eventEnd=$(echo $event | jq -r ".end")
-      echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
+  # Substitute time variables
+  for key in "${!timeVar[@]}"; do
+    events=${events//$key/${timeVar[$key]}}
+  done
 
-      systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
-      systemd-run --on-calendar=${eventEnd} sh -c "echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
+  while read -r event; do
+    eventDate=$(echo $event | jq -r '.date')
+    repeat=$(echo $event | jq -r '.repeat')
+    if (( $repeat > 0 )); then
+      while [[ "$eventDate" < "$dateToday" ]]; do
+        eventDate=$(date -d "$eventDate $repeat day"  +'%F')
+      done
     fi
-  fi
-done < <(echo $events | jq -c '.[]')
+    if [[ "$eventDate" == "$dateToday" ]]; then
+      echo "${LINENO}: $eventDate $dateToday Event datum gevonden"
+      if [[ $(echo $event | jq -r "has(\"temp${roomKey}\")") == "true" ]]; then
+        eventTemp=${tempVar[$(echo $event | jq -r ".temp${roomKey}")]}
+        eventBegin=$(echo $event | jq -r ".begin")
+        eventEnd=$(echo $event | jq -r ".end")
+        echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
 
-# exit
-# 
-# fi
-# End Test environment
-
+        systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
+        systemd-run --on-calendar=${eventEnd} sh -c "echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && rm ${memDir}event"
+      fi
+    fi
+  done < <(echo $events | jq -c '.[]')
+fi
 
 # Initialise
 echo "${LINENO}: Debug"
@@ -132,6 +99,17 @@ if [ -f ${memDir}heaterManual ]; then
 fi
 
 dayOffTheMonth=$(date +%d)
+
+# Execute at sleepTime
+# trap sighandler_usr1 USR1
+# sighandler_usr1 () {
+#   trap '' USR1 # do not execute several times in parallel
+#   echo "PID $$ just received SIGUSR1 at $(date)"
+#   touch ${memDir}sleep
+#   trap sighandler_usr1 USR1
+# }
+# timeVar[sleepTime]="18:23"
+# systemd-run --on-calendar=${timeVar[sleepTime]} kill -USR1 $$
 
 while :; do
   # DS18B20
@@ -238,5 +216,7 @@ while :; do
    exit
   fi
 
-  sleep 60 # every minute
+  sleep 60 & # every minute
+  PID=$! # make sleep interuptable
+  wait $PID
 done
