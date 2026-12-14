@@ -58,7 +58,6 @@ done < <(echo $thermostat | jq -r '.schedule | keys[] as $k | "\($k) \(.[$k])"')
 
 events=$(echo $jsonConf | jq -r '.events')
 
-echo "${LINENO}: ${events}"
 if [[ "$events" != "null" ]]; then # events exist
   roomKey=$(echo $jsonConf | jq --arg jq_hostname_var $HOSTNAME -r '.rooms | to_entries[] | select(.value.Hostname==$jq_hostname_var) | .key')
 
@@ -77,8 +76,8 @@ if [[ "$events" != "null" ]]; then # events exist
     fi
     if [[ "$eventDate" == "$dateToday" ]]; then
       echo "${LINENO}: $eventDate $dateToday Event datum gevonden"
-      eventTemp=${tempVar[$(echo $event | jq -r ".temp${roomKey}")]}
-      if [[ "$eventTemp" != "null" ]]; then
+      if [[ $(echo $event | jq -r "has(\"temp${roomKey}\")") == "true" ]]; then
+        eventTemp=${tempVar[$(echo $event | jq -r ".temp${roomKey}")]}
         eventBegin=$(echo $event | jq -r ".begin")
         eventEnd=$(echo $event | jq -r ".end")
         echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
