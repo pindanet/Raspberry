@@ -7,12 +7,13 @@
     "absent": "Afwezig"
   },
   "thermostat": {
-    "tempIncrDecr": 0.5,
     "tempComfort": 20,
+    "tempBureau": 19,
     "tempAux": 17.5,
     "tempOff": 15,
     "tempNight": 10,
-    "hysteresis": 0.1
+    "hysteresis": 0.1,
+    "IncrDecr": 0.5
   },
   "location": {
     "Latitude": 51.1853335,
@@ -20,10 +21,50 @@
     "Altitude": 5
   },
   "times": {
+    "absent": [
+      "13:30"
+    ],
     "alarmTime": "07:30",
     "wakeupTime": 11,
     "awakeTime": 70,
     "sleepTime": "22:24"
+  },
+  "events": {
+    "Bad Maandag": {
+      "date": "2026-12-14",
+      "repeat": 14,
+      "begin": "15:30",
+      "end": "16:30",
+      "tempLiving": "tempAux"
+    },
+    "Bad Vrijdag": {
+      "date": "2026-12-18",
+      "repeat": 14,
+      "begin": "15:30",
+      "end": "16:30",
+      "tempLiving": "tempAux"
+    },
+    "MCCB": {
+      "date": "2026-12-18",
+      "repeat": 14,
+      "begin": "19:30",
+      "end": "bedtime",
+      "tempLiving": "tempAux"
+    },
+    "Bad Woensdag": {
+      "date": "2026-12-09",
+      "repeat": 14,
+      "begin": "15:30",
+      "end": "16:30",
+      "tempLiving": "tempAux"
+    },
+    "ACCB": {
+      "date": "2026-12-23",
+      "repeat": 14,
+      "begin": "19:30",
+      "end": "bedtime",
+      "tempLiving": "tempAux"
+    }
   },
   "rooms": {
     "Living": {
@@ -62,7 +103,10 @@
           "00:00": "tempNight",
           "preHeating": "tempOff",
           "alarmTime": "tempAux",
-          "17:30": "tempComfort",
+          "13:30": "tempBureau",
+          "17:00": "tempAux",
+          "17:30": "tempBureau",
+          "19:45": "tempComfort",
           "bedtime": "tempNight"
         }
       },
@@ -77,8 +121,8 @@
             {
               "lowerThreshold": 20,
               "upperThreshold": 40,
-              "startTime": "13:30",
-              "stopTime": "21:00"
+              "startTime": "07:41",
+              "stopTime": "19:45"
             }
           ]
         },
@@ -91,13 +135,13 @@
             {
               "lowerThreshold": 20,
               "upperThreshold": 40,
-              "startTime": "13:30",
-              "stopTime": "21:00"
+              "startTime": "10:00",
+              "stopTime": "22:55"
             }
           ]
         },
         "Kerst": {
-          "disabled": true,
+          "disabled": false,
           "Icon": "emoji/christmassspheres.svg",
           "Hostname": "Kerst-20",
           "BackgroundColorOn": "LightSalmon",
@@ -105,9 +149,9 @@
           "events": [
             {
               "lowerThreshold": 20,
-              "upperThreshold": 35,
-              "startTime": "07:40",
-              "stopTime": "22:50"
+              "upperThreshold": 40,
+              "startTime": "07:41",
+              "stopTime": "22:55"
             }
           ]
         }
@@ -255,8 +299,8 @@
         "tempAbsent": "tempOff",
         "tempCorrection": 0.6,
         "sensorStatus": "clockyear",
-        "heater": [
-          {
+        "heater": {
+          "Eekhoorn": {
             "name": "Eekhoorn",
             "color": "Red",
             "status": "undefined",
@@ -264,7 +308,7 @@
             "Hostname": "Eekhoorn-650",
             "Watt": "650"
           }
-        ],
+        },
         "schedule": {
           "00:00": 10,
           "06:30": 15,
@@ -312,11 +356,6 @@
   },
   "radio": {
     "channel": {
-      "test": {
-        "URL": "icecast-radio.php",
-        "logo": "emoji/radio.svg",
-        "volume": 20
-      },
       "radio1": {
         "URL": "http://icecast.vrtcdn.be/radio1-high.mp3",
         "logo": "radiologos/radio1.svg",
@@ -367,24 +406,24 @@
         "logo": "radiologos/swissjazz.png",
         "volume": 30
       },
-      "vbro": {
-        "URL": "http://stream.vbro.be:9100/vbro",
-        "logo": "radiologos/vbro.png",
+      "bene": {
+        "URL": "http://icecast.vrtcdn.be/radiobene-high.mp3",
+        "logo": "radiologos/bene.png",
         "volume": 20
       },
-      "joe": {
-        "URL": "https://streams.radio.dpgmedia.cloud/redirect/joe_fm/mp3",
-        "logo": "radiologos/joe.svg",
+      "zware gitaren": {
+        "URL": "http://icecast.vrtcdn.be/stubru_bruut-high.mp3",
+        "logo": "radiologos/zware-gitaren.svg",
         "volume": 20
       },
-      "qmusic": {
-        "URL": "https://streams.radio.dpgmedia.cloud/redirect/qmusic_be/mp3",
-        "logo": "radiologos/qmusic.svg",
+      "tijdloze": {
+        "URL": "http://icecast.vrtcdn.be/stubru_tijdloze-high.mp3",
+        "logo": "radiologos/tijdloze.svg",
         "volume": 20
       },
-      "willy": {
-        "URL": "https://streams.radio.dpgmedia.cloud/redirect/willy_be/mp3",
-        "logo": "radiologos/willy.svg",
+      "de jaren nu": {
+        "URL": "http://icecast.vrtcdn.be/stubru_dejarennul-high.mp3",
+        "logo": "radiologos/nul.svg",
         "volume": 20
       }
     }
