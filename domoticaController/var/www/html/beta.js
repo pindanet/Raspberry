@@ -80,15 +80,14 @@ function updatePanel() {
       // Check tempWanted
       memVar("tempWanted", function(e) {
         var response = this.responseText.trim();
-console.log(!!document.getElementById(activePanel + "_AM"));
         if (!!document.getElementById(activePanel + "_AM")) {
           if (response == "Auto" || response == "false") {
             document.getElementById(activePanel + "_AM").style.color = "";
           } else {
             document.getElementById(activePanel + "_AM").style.color = "orange";
-            if (!isNaN(Number(response))) {
-              document.getElementById(activePanel + "_manual").innerHTML = (response / 1000).toFixed(1);
-            }
+            // if (!isNaN(Number(response))) {
+            //   document.getElementById(activePanel + "_manual").innerHTML = (response / 1000).toFixed(1);
+            // }
           }
         }
       });
@@ -102,6 +101,17 @@ function activatePanel(panel) {
   if (panel != "dashboard") {
     miniPanel("");
     updatePanel();
+    // Check tempWanted
+    memVar("tempWanted", function(e) {
+      var response = this.responseText.trim();
+      if (!!document.getElementById(activePanel + "_manual")) {
+        if (response != "Auto" && response != "false") {
+          if (!isNaN(Number(response))) {
+            document.getElementById(activePanel + "_manual").innerHTML = (response / 1000).toFixed(1);
+          }
+        }
+      }
+    });
   } else {
     miniPanel("none");
   }
@@ -146,6 +156,7 @@ function heaterManual(idSplit, status) {
     echoFile(idSplit[1], "tempWanted", "Manual");
     // document.getElementById(idSplit[1] + '_AM').innerHTML = "M";
     document.getElementById(idSplit[1] + '_AM').style.color = "orange";
+    document.getElementById(conf.rooms[idSplit[1]].thermostat.sensorStatus).style.fontWeight = "bold";
   } else {
     if (typeof conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] == 'undefined') {
       conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] = status;
@@ -154,8 +165,8 @@ function heaterManual(idSplit, status) {
       if (Object.keys(conf.rooms[idSplit[1]].thermostat.heaterManual).length == 0) {
         delete conf.rooms[idSplit[1]].thermostat.heaterManual;
         echoFile(idSplit[1], "tempWanted", "Auto");
-        // document.getElementById(idSplit[1] + '_manual').innerHTML = "20";
         document.getElementById(idSplit[1] + '_AM').style.color = "";
+        document.getElementById(conf.rooms[idSplit[1]].thermostat.sensorStatus).style.fontWeight = "";
       }
     }
   }
@@ -192,24 +203,27 @@ function elclick(event) {
       break;
     case "clockyear":
       var today = new Date();      
-      if (event.target.innerHTML == conf.l10n.absent) {
+      if (event.target.innerHTML == conf.l10n.absent.substring(0, 4)) {
         // Remove tempWanted var in all the rooms
         for (var room in conf.rooms) {
           echoFile(room, "tempWanted", "Auto");
-          // rmFile(room, "tempWanted");
+          if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {
+            document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
+          }
         }
         event.target.innerHTML = today.getFullYear();
       } else if (event.target.innerHTML == conf.l10n.sleep) {
-        // conf.awake = true;
-console.log('gotoSleep');
         gotoSleep();
         event.target.innerHTML = today.getFullYear();
       } else {
         // Set tempWanted var in all the rooms
         for (var room in conf.rooms) {
           echoFile(room, "tempWanted", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
+          if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {
+            document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
+          }
         }
-        event.target.innerHTML = conf.l10n.absent;
+        event.target.innerHTML = conf.l10n.absent.substring(0, 4);
       }
       break;
     default:
@@ -280,9 +294,11 @@ console.log('gotoSleep');
                 delete conf.rooms[idSplit[0]].thermostat.heaterManual;
                 echoFile(idSplit[0], "tempWanted", "Auto");
                 document.getElementById(idSplit[0] + "_AM").style.color = "";
+                document.getElementById(conf.rooms[idSplit[0]].thermostat.sensorStatus).style.fontWeight = "";
               } else { // Activate Manual
                 echoFile(idSplit[0], "tempWanted", document.getElementById(idSplit[0] + "_manual").innerHTML * 1000);
                 document.getElementById(idSplit[0] + "_AM").style.color = "orange";
+                document.getElementById(conf.rooms[idSplit[0]].thermostat.sensorStatus).style.fontWeight = "bold";
               }
               break;
           }
@@ -365,6 +381,15 @@ function getTemp(room) {
     }
   };
   xhr.send("cmd=wget&params="+stringToHex("-qO- --post-data 'message=temp' http://" + conf.rooms[room].Hostname + "/wread.php"));
+  if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {  // Check tempWanted
+    memVar("tempWanted", function(e) {
+      var response = this.responseText.trim();
+      document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
+      if (response != "Auto" && response != "false") {
+        document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
+      }
+    });
+  }
 }
 function checkTime(i) {
   if (i < 10) {i = "0" + i};  // add zero in front of numbers < 10
@@ -517,7 +542,8 @@ console.log("Activate sleep button");
       document.getElementById("minitemp").innerHTML = conf.rooms[conf.ControllerRoom].thermostat.temp;
     }
     var tempColor = "lime";
-    document.getElementById("clocktemp").style.color = "";
+    // document.getElementById("clocktemp").style.color = "";
+    // document.getElementById("clocktemp").style.fontWeight = "";
     for (var room in conf.rooms) { // Update Room panels
       if (conf.rooms[room].Hostname != conf.Controller) {
         getTemp(room);
@@ -529,12 +555,13 @@ console.log("Activate sleep button");
 	      tempColor = "";
 	    }
       // Check tempWanted
-      memVar("tempWanted", function(e) {
-        var response = this.responseText.trim();
-        if (response != "Auto" && response != "false") {
-          document.getElementById("clocktemp").style.color = "orange";
-        }
-      });
+      // memVar("tempWanted", function(e) {
+      //   var response = this.responseText.trim();
+      //   if (response != "Auto" && response != "false") {
+      //     // document.getElementById("clocktemp").style.fontWeight = "bold";
+      //     document.getElementById("clocktemp").style.fontWeight = "bold";
+      //   }
+      // });
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
   // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
