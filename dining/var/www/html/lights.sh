@@ -39,7 +39,7 @@ function tasmotaSwitch () { # switch $1 cmd $2
 function timeVar() {
   if [[ "$1" == "bedtime" ]]; then
     if [ -f /dev/shm/gotoSleep ]; then
-      date +"%H:%M"
+      date -d "-1 minute" +"%H:%M"
     else
       echo "23:59"
     fi
