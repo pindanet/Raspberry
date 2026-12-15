@@ -185,7 +185,7 @@ while :; do
             schedTime=$key
             if [[ ${key} == "24:00" ]]; then # bedtime
               if [ -f ${memDir}gotoSleep ]; then
-                schedTime=$(date +"%H:%M")
+                schedTime=$(date -d "-1 minute" +"%H:%M")
               fi
             fi
             if [[ ! $now < ${schedTime} ]]; then # >=
