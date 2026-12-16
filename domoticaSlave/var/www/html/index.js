@@ -545,53 +545,53 @@ function startTime() {
 //}
 
 
-var wtypeText="";
-function wtypeServer() {
-  if (event.key == "Enter") {
-    eqPos = wtypeText.indexOf("=");
-    if (eqPos == -1) { // simple message
-      // switch (wtypeText) {
-      //    // case "weather":
-      //    //   weather();
-      //    //   break;
-      //    case "heaterOn":
-      //      document.getElementById("infraredoff").style.display = "none";
-      //      document.getElementById("infraredon").style.display = "";
-      //      break;
-      //    case "heaterOff":
-      //      document.getElementById("infraredon").style.display = "none";
-      //      document.getElementById("infraredoff").style.display = "";
-      //      break;
-      //    default:
-      // console.log("Received wtype text: " + wtypeText);
-       // }
-    } else { // message with variable
-      const varValue = wtypeText.split("=");
-      switch (varValue[0]) {
-         // case "t":
-         //   if (!isNaN(varValue[1])) {
-         //     document.getElementById("kitchenRoomTemp").innerHTML = varValue[1];
-         //   }
-         //   break;
-         case "available":
-           if (varValue[1] == conf.available[0].sleep || varValue[1] == conf.available[0].absent) {
-             document.getElementById("clockdate").innerHTML = varValue[1];
-           } else {
-             var today = new Date();
-             document.getElementById("clockdate").innerHTML = today.getDate() + '&nbsp;' + monthNames[today.getMonth()];
-           }
-           break;
-         // default:
-         //   console.log("Received wtype text: " + wtypeText);
-       }
-    }
-    wtypeText = "";
-  } else {
-    wtypeText += event.key;
-  }
+// var wtypeText="";
+// function wtypeServer() {
+//   if (event.key == "Enter") {
+//     eqPos = wtypeText.indexOf("=");
+//     if (eqPos == -1) { // simple message
+//       // switch (wtypeText) {
+//       //    // case "weather":
+//       //    //   weather();
+//       //    //   break;
+//       //    case "heaterOn":
+//       //      document.getElementById("infraredoff").style.display = "none";
+//       //      document.getElementById("infraredon").style.display = "";
+//       //      break;
+//       //    case "heaterOff":
+//       //      document.getElementById("infraredon").style.display = "none";
+//       //      document.getElementById("infraredoff").style.display = "";
+//       //      break;
+//       //    default:
+//       // console.log("Received wtype text: " + wtypeText);
+//        // }
+//     // } else { // message with variable
+//     //   const varValue = wtypeText.split("=");
+//     //   switch (varValue[0]) {
+//     //      // case "t":
+//     //      //   if (!isNaN(varValue[1])) {
+//     //      //     document.getElementById("kitchenRoomTemp").innerHTML = varValue[1];
+//     //      //   }
+//     //      //   break;
+//     //      // case "available":
+//     //      //   if (varValue[1] == conf.available[0].sleep || varValue[1] == conf.available[0].absent) {
+//     //      //     document.getElementById("clockdate").innerHTML = varValue[1];
+//     //      //   } else {
+//     //      //     var today = new Date();
+//     //      //     document.getElementById("clockdate").innerHTML = today.getDate() + '&nbsp;' + monthNames[today.getMonth()];
+//     //      //   }
+//     //      //   break;
+//     //      // default:
+//     //      //   console.log("Received wtype text: " + wtypeText);
+//     //    }
+//     }
+//     wtypeText = "";
+//   } else {
+//     wtypeText += event.key;
+//   }
  // console.log(`Key pressed: ${event.key}`);
  // console.log(`Key code: ${event.keyCode}`);
-}
+// }
 
 const stringToHex = (str) => {
   let hex = '';
