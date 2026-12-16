@@ -497,7 +497,7 @@ console.log("Activate sleep button");
       console.log("Time has already passed today");
     }
     for (let absentTime of conf.times.absent) {
-      // absentTime = "10:48";
+      // absentTime = "15:34";
       targetTime.setHours(absentTime.split(":")[0], absentTime.split(":")[1], 0, 0);
       var delay = targetTime.getTime() - now.getTime() - 60000; // 1 minute before
       if (delay > 0) {
@@ -507,8 +507,11 @@ console.log("Activate sleep button");
           // Set tempWanted var in all the rooms
           for (var room in conf.rooms) {
             echoFile(room, "tempWanted", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
+            if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {
+              document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
+            }
           }
-          document.getElementById('clockyear').innerHTML = conf.l10n.absent;
+          document.getElementById('clockyear').innerHTML = conf.l10n.absent.substring(0, 4);
         }, delay);
       } else {
         console.log("Absent time " + absentTime  + " has already passed today");
@@ -542,8 +545,6 @@ console.log("Activate sleep button");
       document.getElementById("minitemp").innerHTML = conf.rooms[conf.ControllerRoom].thermostat.temp;
     }
     var tempColor = "lime";
-    // document.getElementById("clocktemp").style.color = "";
-    // document.getElementById("clocktemp").style.fontWeight = "";
     for (var room in conf.rooms) { // Update Room panels
       if (conf.rooms[room].Hostname != conf.Controller) {
         getTemp(room);
@@ -554,14 +555,6 @@ console.log("Activate sleep button");
    	  if (typeof conf.rooms[room].thermostat.temp === 'undefined' || conf.rooms[room].thermostat.temp < 20) {
 	      tempColor = "";
 	    }
-      // Check tempWanted
-      // memVar("tempWanted", function(e) {
-      //   var response = this.responseText.trim();
-      //   if (response != "Auto" && response != "false") {
-      //     // document.getElementById("clocktemp").style.fontWeight = "bold";
-      //     document.getElementById("clocktemp").style.fontWeight = "bold";
-      //   }
-      // });
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
   // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
