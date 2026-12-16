@@ -9,6 +9,19 @@ var room = "Kitchen";
 var dayNames = new Array("Zondag","Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag");
 var monthNames = new Array("januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december");
 
+function memVar(varName, func) {
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', "var.php", true);
+  xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+  xhr.func = func;
+  xhr.onload = function(e) {
+    if (this.status == 200 && this.readyState === 4) {
+      this.func(e);
+    }
+  };
+  xhr.send("var=" + varName);
+}
+
 function timeDate (time, dateObject) {
   var hourMin = [];
   if (time.indexOf(":") > -1) {
@@ -87,7 +100,7 @@ function nextalarm() {
   }
 // Waarschijnlijk niet gebruikt
 // var alarmtime = timeDate (conf.alarmtime, new Date());
-console.log("nextAlarm = " + nextAlarm);
+// console.log("nextAlarm = " + nextAlarm);
 
   var sunTimes = SunCalc.getTimes(nextAlarm, conf.location.Latitude, conf.location.Longitude, conf.location.Altitude);
   morningTimerLightsOut = new Date(nextAlarm.getTime() + (conf.lights.lightsOut.Offset * 60000)); // 79 min (1 hour 19 min) after wakeup
@@ -110,8 +123,8 @@ console.log("nextAlarm = " + nextAlarm);
   if (eveningLightsOn < morningLightsOut) { // next day
     morningLightsOut -= 86400000;
   }
-console.log("eveningLightsOn = " + new Date(eveningLightsOn));
-console.log("morningLightsOut = " + new Date(morningLightsOut));
+// console.log("eveningLightsOn = " + new Date(eveningLightsOn));
+// console.log("morningLightsOut = " + new Date(morningLightsOut));
 }
 function calcConf() {
 //  lightOffTime = new Date(new Date().getTime() + conf.lights.lightTimer*1000).getTime();
@@ -161,8 +174,8 @@ function weather(event) {
       try {
         weatherObj = JSON.parse(this.responseText);
       } catch (err) {
-        console.log(new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), err);
-        console.log(new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), this.responseText);
+        // console.log(new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), err);
+        // console.log(new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), this.responseText);
         return;
       }
       for (let x in weatherObj.properties.timeseries) {
@@ -374,9 +387,19 @@ function startTime() {
       document.getElementById('day').innerHTML = dayNames[today.getDay()];
       elem = document.getElementById("clockdate");
       // Check available
-      if (elem.innerHTML !== conf.available[0].sleep && elem.innerHTML !== conf.available[0].absent) {
-        document.getElementById("clockdate").innerHTML = today.getDate() + '&nbsp;' + monthNames[today.getMonth()];
-      }
+      // if (elem.innerHTML !== conf.available[0].sleep && elem.innerHTML !== conf.available[0].absent) {
+      //   document.getElementById("clockdate").innerHTML = today.getDate() + '&nbsp;' + monthNames[today.getMonth()];
+      // }
+      memVar("tempWanted", function(e) {
+        var response = this.responseText.trim();
+        if (response == "false" || response == "Auto") {
+          document.getElementById("clockdate").innerHTML = today.getDate() + '&nbsp;' + monthNames[today.getMonth()];
+        } else if (response == "exist" || response == "Manual") {
+          document.getElementById("clockdate").innerHTML = "Manuele temp";
+        } else if (!isNaN(response)) {
+          document.getElementById("clockdate").innerHTML = "Doeltemp " + (parseFloat(response) / 1000).toFixed(1) + "<span style=\"font-size: 5vw;\">°C</span>";
+        }
+      });
       // Check heater status
       var xhr = new XMLHttpRequest();
       xhr.open('POST', "var.php", true);
@@ -540,7 +563,7 @@ function wtypeServer() {
       //      document.getElementById("infraredoff").style.display = "";
       //      break;
       //    default:
-      console.log("Received wtype text: " + wtypeText);
+      // console.log("Received wtype text: " + wtypeText);
        // }
     } else { // message with variable
       const varValue = wtypeText.split("=");
@@ -558,8 +581,8 @@ function wtypeServer() {
              document.getElementById("clockdate").innerHTML = today.getDate() + '&nbsp;' + monthNames[today.getMonth()];
            }
            break;
-         default:
-           console.log("Received wtype text: " + wtypeText);
+         // default:
+         //   console.log("Received wtype text: " + wtypeText);
        }
     }
     wtypeText = "";
@@ -627,5 +650,5 @@ var yrCodes = {
 }
 
 // communicate through key events
-document.addEventListener('keydown', wtypeServer)
+// document.addEventListener('keydown', wtypeServer)
 window.onload = getConf;
