@@ -86,7 +86,7 @@ if [[ "$events" != "null" ]]; then # events exist
         echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
 
         systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
-        systemd-run --on-calendar=${eventEnd} sh -c "chown root:root ${memDir}tempWanted && echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && rm ${memDir}event"
+        systemd-run --on-calendar=${eventEnd} sh -c "chown root:root ${memDir}tempWanted && echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted"
       fi
     fi
   done < <(echo $events | jq -c '.[]')
