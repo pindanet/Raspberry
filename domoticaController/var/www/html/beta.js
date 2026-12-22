@@ -138,7 +138,6 @@ function memVar(varName, func) {
   xhr.send("var=" + varName);
 }
 function catTempWanted(room) {
-console.log("catTempWanted(" + room + ")");
   if (!!document.getElementById(room + "_AM")) {
     if (typeof conf.rooms[room].thermostat.autoManual == 'undefined') { // Check tempWanted on device
       var xhr = new XMLHttpRequest();
@@ -175,9 +174,6 @@ function heaterManual(idSplit, status) {
     conf.rooms[idSplit[1]].thermostat.heaterManual = {};
     conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] = status;
     echoFile(idSplit[1], "tempWanted", "Manual");
-    // document.getElementById(idSplit[1] + '_AM').innerHTML = "M";
-    document.getElementById(idSplit[1] + '_AM').style.color = "orange";
-    document.getElementById(conf.rooms[idSplit[1]].thermostat.sensorStatus).style.fontWeight = "bold";
   } else {
     if (typeof conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] == 'undefined') {
       conf.rooms[idSplit[1]].thermostat.heaterManual[idSplit[4]] = status;
@@ -186,8 +182,6 @@ function heaterManual(idSplit, status) {
       if (Object.keys(conf.rooms[idSplit[1]].thermostat.heaterManual).length == 0) {
         delete conf.rooms[idSplit[1]].thermostat.heaterManual;
         echoFile(idSplit[1], "tempWanted", "Auto");
-        document.getElementById(idSplit[1] + '_AM').style.color = "";
-        document.getElementById(conf.rooms[idSplit[1]].thermostat.sensorStatus).style.fontWeight = "";
       }
     }
   }
@@ -314,12 +308,8 @@ function elclick(event) {
               if (document.getElementById(idSplit[0] + "_AM").style.color == "orange") { // Deactivate Manual
                 delete conf.rooms[idSplit[0]].thermostat.heaterManual;
                 echoFile(idSplit[0], "tempWanted", "Auto");
-                document.getElementById(idSplit[0] + "_AM").style.color = "";
-                document.getElementById(conf.rooms[idSplit[0]].thermostat.sensorStatus).style.fontWeight = "";
               } else { // Activate Manual
                 echoFile(idSplit[0], "tempWanted", document.getElementById(idSplit[0] + "_manual").innerHTML * 1000);
-                document.getElementById(idSplit[0] + "_AM").style.color = "orange";
-                document.getElementById(conf.rooms[idSplit[0]].thermostat.sensorStatus).style.fontWeight = "bold";
               }
               break;
           }
@@ -578,19 +568,6 @@ console.log("Activate sleep button");
    	  if (typeof conf.rooms[room].thermostat.temp === 'undefined' || conf.rooms[room].thermostat.temp < 20) {
 	      tempColor = "";
 	    }
-  //     if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {  // Check tempWanted
-  // console.log(room, document.getElementById(room + "_AM").style.color);
-  //     }
-// Bij getTemp Uitschakelen, Remove, Mag weg, ToDo, Hier
-  // if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {  // Check tempWanted
-    // memVar("tempWanted", function(e) {
-    //   var response = this.responseText.trim();
-    //   document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
-    //   if (response != "Auto" && response != "false") {
-    //     document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
-    //   }
-    // });
-  // }
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
    // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
