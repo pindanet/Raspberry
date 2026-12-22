@@ -69,7 +69,7 @@
   "rooms": {
     "Living": {
       "Name": "Living",
-      "Icon": "emoji/living.svg",
+      "Icon": "emoji/living.png",
       "Hostname": "pindadomo",
       "thermostat": {
         "tempAbsent": "tempAux",
@@ -122,7 +122,7 @@
               "lowerThreshold": 20,
               "upperThreshold": 40,
               "startTime": "07:41",
-              "stopTime": "19:45"
+              "stopTime": "20:00"
             }
           ]
         },
@@ -136,7 +136,7 @@
               "lowerThreshold": 20,
               "upperThreshold": 40,
               "startTime": "10:00",
-              "stopTime": "22:55"
+              "stopTime": "20:00"
             }
           ]
         },
@@ -159,7 +159,7 @@
     },
     "Dining": {
       "Name": "Eetkamer",
-      "Icon": "emoji/dining.svg",
+      "Icon": "emoji/dining.png",
       "Hostname": "pindadining",
       "thermostat": {
         "tempAbsent": "tempAux",
@@ -264,7 +264,7 @@
     },
     "Kitchen": {
       "Name": "Keuken",
-      "Icon": "emoji/kitchen.svg",
+      "Icon": "emoji/kitchen.png",
       "Hostname": "pindakeuken",
       "tasmota": {
         "Keukenlamp": {
