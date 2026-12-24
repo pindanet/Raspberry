@@ -144,7 +144,7 @@
         },
         "Kerst": {
           "disabled": false,
-          "Icon": "emoji/christmassspheres-off.svg",
+          "Icon": "emoji/christmass-off.png",
           "Hostname": "Kerst-20",
           "BackgroundColorOn": "black",
           "Watt": "20",
@@ -208,7 +208,7 @@
       "lights": {
         "TVLamp": {
           "disabled": false,
-          "Icon": "emoji/tv.svg",
+          "Icon": "emoji/tv-off.jpg",
           "Hostname": "tvlamp-20",
           "BackgroundColorOn": "SandyBrown",
           "Watt": "20",
