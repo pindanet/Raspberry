@@ -13,7 +13,9 @@
     "tempOff": 15,
     "tempNight": 10,
     "hysteresis": 0.1,
-    "IncrDecr": 0.5
+    "IncrDecr": 0.5,
+    "autoColor": "white",
+    "manualColor": "orange"
   },
   "location": {
     "Latitude": 51.1853335,
@@ -112,10 +114,10 @@
       },
       "lights": {
         "LivingVoor": {
-          "Icon": "emoji/ledlamp.svg",
+          "Icon": "emoji/ledlamp-off.svg",
           "Hostname": "Livinglamp-24",
           "Channel": "2",
-          "BackgroundColorOn": "AntiqueWhite",
+          "BackgroundColorOn": "black",
           "Watt": "16",
           "events": [
             {
@@ -127,9 +129,9 @@
           ]
         },
         "LivingZij": {
-          "Icon": "emoji/ledlampzij.svg",
+          "Icon": "emoji/ledlampzij-off.svg",
           "Hostname": "Livinglamp-24",
-          "BackgroundColorOn": "AntiqueWhite",
+          "BackgroundColorOn": "black",
           "Watt": "8",
           "events": [
             {
@@ -142,9 +144,9 @@
         },
         "Kerst": {
           "disabled": false,
-          "Icon": "emoji/christmassspheres.svg",
+          "Icon": "emoji/christmassspheres-off.svg",
           "Hostname": "Kerst-20",
-          "BackgroundColorOn": "LightSalmon",
+          "BackgroundColorOn": "black",
           "Watt": "20",
           "events": [
             {
@@ -219,7 +221,7 @@
         },
         "Haardlamp": {
           "disabled": false,
-          "Icon": "emoji/fireplace.svg",
+          "Icon": "emoji/fireplace-off.png",
           "Hostname": "haard",
           "Channel": 1,
           "Watt": "20",
@@ -236,7 +238,7 @@
         },
         "Apotheek": {
           "disabled": false,
-          "Icon": "emoji/medicinecabinet.png",
+          "Icon": "emoji/medicinecabinet-off.png",
           "Hostname": "apotheek-20",
           "Watt": "20",
           "schedule": [
