@@ -61,9 +61,12 @@ function checkStatus(el) {
       break;
     case "light": // update light statusssen
       memVar("pindatasmotastatus-" + idSplit[5], function(e) {
+// console.log(el.src);
         if (this.responseText == "exist") {
+          el.src = el.src.replace("-off", "-on");
           document.getElementById(el.id).style.backgroundColor = idSplit[4];
         } else {
+          el.src = el.src.replace("-on", "-off");
           document.getElementById(el.id).style.backgroundColor = "black";
         }
       });
@@ -158,10 +161,10 @@ function catTempWanted(room) {
     } else { // autoManual has device temlpWanted
       if (conf.rooms[room].thermostat.autoManual == "Auto") {
         document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
-        document.getElementById(room + "_AM").style.color = "white";
+        document.getElementById(room + "_AM").style.color = conf.thermostat.autoColor;
       } else {
         document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
-        document.getElementById(room + "_AM").style.color = "orange";
+        document.getElementById(room + "_AM").style.color = conf.thermostat.manualColor;
         if (!isNaN(Number(conf.rooms[room].thermostat.autoManual))) {
           document.getElementById(room + "_manual").innerHTML = (conf.rooms[room].thermostat.autoManual / 1000).toFixed(1);
         }
@@ -305,7 +308,7 @@ function elclick(event) {
               break;
             case "manual":
             case "AM":
-              if (document.getElementById(idSplit[0] + "_AM").style.color == "orange") { // Deactivate Manual
+              if (document.getElementById(idSplit[0] + "_AM").style.color == conf.thermostat.manualColor) { // Deactivate Manual
                 delete conf.rooms[idSplit[0]].thermostat.heaterManual;
                 echoFile(idSplit[0], "tempWanted", "Auto");
               } else { // Activate Manual
