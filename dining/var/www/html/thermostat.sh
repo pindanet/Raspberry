@@ -12,6 +12,7 @@ function removeTempWanted {
       for (( i=0; i<${#switchesStatus[@]}; i++ )); do # Get heater status
         tasmotaChannelSwitch $i
       done
+      chown root:root ${memDir}tempWanted
       rm ${memDir}tempWanted
       if [ -f ${memDir}event ]; then
         rm ${memDir}event
@@ -97,9 +98,6 @@ echo "${LINENO}: Debug"
 # if [ -f ${memDir}temp.count ]; then
 #   rm ${memDir}temp.count
 # fi
-if [ -f ${memDir}heaterManual ]; then
-  rm ${memDir}heaterManual
-fi
 
 dayOffTheMonth=$(date +%d)
 
