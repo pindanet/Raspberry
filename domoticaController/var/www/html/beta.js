@@ -453,7 +453,7 @@ async function startTime() {
         }
         HTMLCode += "<div class=\"thermocontrolpanel\">";
         HTMLCode += "<button id=\"" + room + "_Incr\" onclick=\"elclick(event);\">+</button>";
-        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\"><span id=\"" + room + "_manual\">20.0</span> °C</button>";
+        HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\"><span id=\"" + room + "_manual\">" + (conf.thermostat.tempComfort - 1).toFixed(1) + "</span> °C</button>";
         HTMLCode += "<button id=\"" + room + "_Decr\" onclick=\"elclick(event);\">&ndash;</button>";
         // HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">A</button>";
         HTMLCode += "</div>";
