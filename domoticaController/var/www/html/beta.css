@@ -86,3 +86,6 @@ button {
   position: relative;
   bottom: 3vh;
 }
+@keyframes manualhighlight {
+  50%      {opacity: 0;}
+}
