@@ -165,7 +165,7 @@ function catTempWanted(room) {
         document.getElementById(room + "_AM").style.color = conf.thermostat.autoColor;
       } else {
         document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
-        document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.animation = "manualhighlight 3s ease-in-out infinite";
+        document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.animation = "blink 3s ease-in-out infinite";
         document.getElementById(room + "_AM").style.color = conf.thermostat.manualColor;
         if (!isNaN(Number(conf.rooms[room].thermostat.autoManual))) {
           document.getElementById(room + "_manual").innerHTML = (conf.rooms[room].thermostat.autoManual / 1000).toFixed(1);
@@ -227,9 +227,6 @@ function elclick(event) {
         // Remove tempWanted var in all the rooms
         for (var room in conf.rooms) {
           echoFile(room, "tempWanted", "Auto");
-          if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {
-            document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
-          }
         }
         event.target.innerHTML = today.getFullYear();
       } else if (event.target.innerHTML == conf.l10n.sleep) {
@@ -239,9 +236,6 @@ function elclick(event) {
         // Set tempWanted var in all the rooms
         for (var room in conf.rooms) {
           echoFile(room, "tempWanted", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
-          if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {
-            document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
-          }
         }
         event.target.innerHTML = conf.l10n.absent.substring(0, 4);
       }
@@ -397,16 +391,6 @@ function getTemp(room) {
     }
   };
   xhr.send("cmd=wget&params="+stringToHex("-qO- --post-data 'message=temp' http://" + conf.rooms[room].Hostname + "/wread.php"));
-// Uitschakelen, Remove, Mag weg, ToDo, Hier
-  // if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {  // Check tempWanted
-  //   memVar("tempWanted", function(e) {
-  //     var response = this.responseText.trim();
-  //     document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
-  //     if (response != "Auto" && response != "false") {
-  //       document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
-  //     }
-  //   });
-  // }
 }
 function checkTime(i) {
   if (i < 10) {i = "0" + i};  // add zero in front of numbers < 10
@@ -524,9 +508,6 @@ console.log("Activate sleep button");
           // Set tempWanted var in all the rooms
           for (var room in conf.rooms) {
             echoFile(room, "tempWanted", conf.thermostat[conf.rooms[room].thermostat.tempAbsent] * 1000);
-            if (!!document.getElementById(conf.rooms[room].thermostat.sensorStatus)) {
-              document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
-            }
           }
           document.getElementById('clockyear').innerHTML = conf.l10n.absent.substring(0, 4);
         }, delay);
@@ -575,22 +556,17 @@ console.log("Activate sleep button");
 	    }
     }
     document.getElementById("clockdaytemp").style.color = tempColor;
+
+    memVar("event", function(e) { // Blink the seconds dots on an event
+      if (this.responseText == "exist") {
+        document.getElementById("dots").style.animation = "blink 2s ease-in-out infinite";
+      } else {
+        document.getElementById("dots").style.animation = "";
+      }
+    });
    // } else if (today.getSeconds() % 2 == 0) { // every 2 seconds
   }
   // every second
-  memVar("event", function(e) {
-    if (this.responseText == "exist") {
-      // Blink the dots
-      var dotsEl = document.getElementById("dots");
-      if (dotsEl.style.visibility == "hidden") {
-        dotsEl.style.visibility = "";
-      } else {
-        dotsEl.style.visibility = "hidden";
-      }
-    } else {
-      document.getElementById("dots").style.visibility = "";
-    }
-  });
   for (var room in conf.rooms) { // Update Room panels
    if (conf.rooms[room].Name == activePanel) {
       updatePanel();
