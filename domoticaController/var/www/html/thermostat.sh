@@ -12,7 +12,6 @@ function removeTempWanted {
       for (( i=0; i<${#switchesStatus[@]}; i++ )); do # Get heater status
         tasmotaChannelSwitch $i
       done
-      chown root:root ${memDir}tempWanted
       rm ${memDir}tempWanted
       if [ -f ${memDir}event ]; then
         rm ${memDir}event
@@ -86,8 +85,8 @@ if [[ "$events" != "null" ]]; then # events exist
         eventEnd=$(echo $event | jq -r ".end")
         echo "Event temp for $roomKey from $eventBegin to $eventEnd: $eventTemp"
 
-        systemd-run --on-calendar=${eventBegin} sh -c "echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
-        systemd-run --on-calendar=${eventEnd} sh -c "chown root:root ${memDir}tempWanted && echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted"
+        systemd-run --on-calendar=${eventBegin} sh -c "rm ${memDir}tempWanted; echo ${eventTemp} > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted && touch ${memDir}event"
+        systemd-run --on-calendar=${eventEnd} sh -c "chown root:root ${memDir}tempWanted; echo Auto > ${memDir}tempWanted && chown www-data:www-data ${memDir}tempWanted"
       fi
     fi
   done < <(echo $events | jq -c '.[]')
@@ -171,6 +170,7 @@ while :; do
 
         now=$(date +"%H:%M")
         if [ -f ${memDir}gotoSleep ]; then # Goto bed
+          chown root:root ${memDir}tempWanted
           echo Auto > ${memDir}tempWanted
           # Poweroff screen
           echo 1 > /sys/class/backlight/10-0045/bl_power
