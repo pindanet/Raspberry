@@ -54,7 +54,9 @@ function haalAlleFeestdagenOp(jaar) {
     { naam: 'Allerzielen', datum: new Date(jaar, 10, 2), type: 'niet-wettelijk' },
     { naam: 'Koningsdag', datum: new Date(jaar, 10, 15), type: 'niet-wettelijk' },
     { naam: 'Sinterklaas', datum: new Date(jaar, 11, 6), type: 'niet-wettelijk' },
+    { naam: 'Kerstavond', datum: new Date(jaar, 11, 24), type: 'niet-wettelijk' },
     { naam: 'Tweede Kerstdag', datum: new Date(jaar, 11, 26), type: 'niet-wettelijk' },
+    { naam: 'Oudejaarsavond', datum: new Date(jaar, 11, 31), type: 'niet-wettelijk' },
 
     // Verjaardagen
     { naam: '1966 Luc &#127874;', datum: new Date(jaar, 0, 23), type: 'verjaardag' },
