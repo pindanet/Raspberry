@@ -158,12 +158,14 @@ function catTempWanted(room) {
         }
       };
       xhr.send("cmd=wget&params="+stringToHex("-qO- http://" + conf.rooms[room].Hostname + "/cli.php --post-data 'cmd=cat&params=" + subCmd + "'"));
-    } else { // autoManual has device temlpWanted
+    } else { // autoManual has a value
       if (conf.rooms[room].thermostat.autoManual == "Auto") {
         document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "";
+        document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.animation = "";
         document.getElementById(room + "_AM").style.color = conf.thermostat.autoColor;
       } else {
         document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.fontWeight = "bold";
+        document.getElementById(conf.rooms[room].thermostat.sensorStatus).style.animation = "manualhighlight 3s ease-in-out infinite";
         document.getElementById(room + "_AM").style.color = conf.thermostat.manualColor;
         if (!isNaN(Number(conf.rooms[room].thermostat.autoManual))) {
           document.getElementById(room + "_manual").innerHTML = (conf.rooms[room].thermostat.autoManual / 1000).toFixed(1);
@@ -451,7 +453,6 @@ async function startTime() {
         }
         HTMLCode += "<div class=\"thermocontrolpanel\">";
         HTMLCode += "<button id=\"" + room + "_Incr\" onclick=\"elclick(event);\">+</button>";
-        catTempWanted(room);
         HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\"><span id=\"" + room + "_manual\">20.0</span> °C</button>";
         HTMLCode += "<button id=\"" + room + "_Decr\" onclick=\"elclick(event);\">&ndash;</button>";
         // HTMLCode += "<button id=\"" + room + "_AM\" onclick=\"elclick(event);\">A</button>";
@@ -562,6 +563,7 @@ console.log("Activate sleep button");
     }
     var tempColor = "lime";
     for (var room in conf.rooms) { // Update Room panels
+      catTempWanted(room);
       if (conf.rooms[room].Hostname != conf.Controller) {
         getTemp(room);
       }
