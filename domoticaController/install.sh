@@ -286,26 +286,26 @@ sudo systemctl enable PindaLights.service
 sudo systemctl start PindaLights.service
 
 # Play Radio stream with ICY-META (stderr) output logging
-sudo tee /etc/systemd/system/PindaNetRadio.path > /dev/null <<EOF
-[Unit]
-Description=Monitor the /var/www/html/data/radio.cmd file for changes
-[Path]
-PathModified=/var/www/html/data/radio.cmd
-Unit=PindaNetRadio.service
-[Install]
-WantedBy=multi-user.target
-EOF
+#sudo tee /etc/systemd/system/PindaNetRadio.path > /dev/null <<EOF
+#[Unit]
+#Description=Monitor the /var/www/html/data/radio.cmd file for changes
+#[Path]
+#PathModified=/var/www/html/data/radio.cmd
+#Unit=PindaNetRadio.service
+#[Install]
+#WantedBy=multi-user.target
+#EOF
 
-sudo tee /etc/systemd/system/PindaNetRadio.service > /dev/null <<EOF
-[Unit]
-Description=Execute the script with Radio commands
-[Service]
-ExecStart=/bin/bash /var/www/html/PindaNetRadio.sh
-EOF
+#sudo tee /etc/systemd/system/PindaNetRadio.service > /dev/null <<EOF
+#[Unit]
+#Description=Execute the script with Radio commands
+#[Service]
+#ExecStart=/bin/bash /var/www/html/PindaNetRadio.sh
+#EOF
 
-sudo systemctl daemon-reload
-sudo systemctl enable PindaNetRadio.path
-sudo systemctl start PindaNetRadio.path
+#sudo systemctl daemon-reload
+#sudo systemctl enable PindaNetRadio.path
+#sudo systemctl start PindaNetRadio.path
 
 # PHP Websocket
 sudo tee /etc/systemd/system/PindaWebsocket.service > /dev/null <<EOF
