@@ -201,6 +201,7 @@ function elclick(event) {
     case "clockminutes":
     case "clockdaytemp":
     case "clockdate":
+    case "configUI":
       wakeup();
       activatePanel("menu");
       break;
