@@ -131,7 +131,7 @@ sudo mv /var/www/html/PindaNetThermostat.service /etc/systemd/system/
 sudo systemctl daemon-reload
 #sudo systemctl enable --now PindaNetThermostat.service
 
-sudo chmod +x /var/www/html/ds18b20.sh
+#sudo chmod +x /var/www/html/ds18b20.sh
 sudo chown -R www-data:www-data /var/www/html/data
 # Enable set touchscreen brightness
 sudo usermod -a -G video www-data
@@ -193,29 +193,29 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now checkWiFi.timer
 # systemctl list-timers
 
-sudo chmod +x /var/www/html/ds18b20.sh
-sudo tee /etc/systemd/system/ds18b20.timer > /dev/null <<EOF
-[Unit]
-Description=Read DS18B20 Temperature sensor
-[Timer]
-OnBootSec=1min
-OnUnitActiveSec=1min
-Unit=ds18b20.service
-[Install]
-WantedBy=multi-user.target
-EOF
+#sudo chmod +x /var/www/html/
+#sudo tee /etc/systemd/system/ds18b20.timer > /dev/null <<EOF
+#[Unit]
+#Description=Read DS18B20 Temperature sensor
+#[Timer]
+#OnBootSec=1min
+#OnUnitActiveSec=1min
+#Unit=ds18b20.service
+#[Install]
+#WantedBy=multi-user.target
+#EOF
 
-sudo tee /etc/systemd/system/ds18b20.service > /dev/null <<EOF
-[Unit]
-Description=Read DS18B20 Temperature sensor
-[Service]
-Type=simple
-ExecStart=/var/www/html/ds18b20.sh
-EOF
+#sudo tee /etc/systemd/system/ds18b20.service > /dev/null <<EOF
+#[Unit]
+#Description=Read DS18B20 Temperature sensor
+#[Service]
+#Type=simple
+#ExecStart=/var/www/html/ds18b20.sh
+#EOF
 
-sudo systemctl daemon-reload
-sudo systemctl enable ds18b20.timer
-sudo systemctl start ds18b20.timer
+#sudo systemctl daemon-reload
+#sudo systemctl enable ds18b20.timer
+#sudo systemctl start ds18b20.timer
 
 # systemctl list-timers
 
