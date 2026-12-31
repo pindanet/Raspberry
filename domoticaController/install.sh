@@ -308,27 +308,27 @@ sudo systemctl start PindaLights.service
 #sudo systemctl start PindaNetRadio.path
 
 # PHP Websocket
-sudo tee /etc/systemd/system/PindaWebsocket.service > /dev/null <<EOF
-[Unit]
-Description=PHP Websocket Service
-After=network.target
+#sudo tee /etc/systemd/system/PindaWebsocket.service > /dev/null <<EOF
+#[Unit]
+#Description=PHP Websocket Service
+#After=network.target
 
-[Service]
-Type=simple
-ExecStart=/usr/bin/php /var/www/html/websocket.php
-Restart=always
-RestartSec=5
+#[Service]
+#Type=simple
+#ExecStart=/usr/bin/php /var/www/html/websocket.php
+#Restart=always
+#RestartSec=5
 
-User=$USER
-Group=$(id -gn)
+#User=$USER
+#Group=$(id -gn)
 
-ExecStop=/bin/kill \$MAINPID
+#ExecStop=/bin/kill \$MAINPID
 
-[Install]
-WantedBy=network-online.target
-EOF
+#[Install]
+#WantedBy=network-online.target
+#EOF
 
-sudo systemctl daemon-reload
+#sudo systemctl daemon-reload
 # sudo systemctl enable PindaWebsocket.service
 # sudo systemctl start PindaWebsocket.service
 
